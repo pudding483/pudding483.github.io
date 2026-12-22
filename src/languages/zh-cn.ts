@@ -35,7 +35,7 @@ export default {
 
   not_found: {
     title: "4 0 4 (ﾟ⊿ﾟ)ﾂ",
-    subtitle: "満 身 創 痍",
+    subtitle: "转移失败：找不到这个楼层",
   },
 
   post: {

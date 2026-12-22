@@ -376,7 +376,7 @@ const { page } = Astro.props;
     color: var(--grey-7);
 
     a {
-      /* global.css 裡目前 --color-link: var(--red-1); */
+      /* global.css 裡目前 --color-link: var(--theme-1); */
       color: var(--color-link);
     }
 
@@ -444,7 +444,7 @@ const { page } = Astro.props;
   /* 文章預覽標題 */
   .post-title {
     padding: 20px 0;
-    color: var(--color-link);
+    color: var(--theme-2);
     font-size: 25px;
     letter-spacing: 1px;
 
@@ -481,12 +481,12 @@ const { page } = Astro.props;
     }
 
     :global(#page-nav.is-glass .current) {
-      background: var(--red-1);
-      box-shadow: var(--shadow-red-6-shadow);
+      background: var(--theme-1);
+      box-shadow: var(--shadow-theme-6-shadow);
     }
 
     :global(#page-nav.is-glass .current:hover) {
-      background: var(--red-2);
+      background: var(--theme-2);
     }
   }
 </style>

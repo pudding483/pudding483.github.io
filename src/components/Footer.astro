@@ -2,7 +2,7 @@
 import { Icon } from "astro-icon/components";
 
 import { totalCount, totalReadingTime } from "../utils/wordCount";
-import { SITE, BOTTOM_BANNER, FOOTER, BASE_URL } from "../utils/config";
+import { SITE, BOTTOM_BANNER, FOOTER } from "../utils/config";
 import { __ } from "../utils/i18n";
 
 const totalcount = await totalCount();
@@ -36,7 +36,6 @@ const footerWithBottomBanner =
             : " ~ Now"
         }
         &nbsp;
-        {/* 這個 class 的圖片在 style lang ... 那邊有宣告 */}
         <span class="footer-info-sep"></span>
         {SITE.author || SITE.title}
       </div>
@@ -112,10 +111,7 @@ const footerWithBottomBanner =
   </div>
 </footer>
 
-{/* 定義變數為 .footer-info-sep 會用到的圖標 */}
-<style
-  define:vars={{ imageUrl: "url(" + `${BASE_URL}/images/taichi.png` + ")" }}
->
+<style>
   #footer {
     /* 原始有背景漸層顏色的 footer */
     /*
@@ -166,7 +162,7 @@ const footerWithBottomBanner =
     margin: 20px 0 40px;
     opacity: 0.3;
 
-    background: linear-gradient(to left, var(--red-1) 50%, transparent 0%)
+    background: linear-gradient(to left, var(--theme-1) 50%, transparent 0%)
       repeat-x 0 0 / 100px 10px;
 
     /* 透明度有變化時，耗費 0.3s ，margin 發生變化時 */
@@ -174,7 +170,7 @@ const footerWithBottomBanner =
       opacity 0.3s,
       margin 0.5s ease;
     animation: transform-all 3s linear infinite;
-    filter: drop-shadow(0px 0px 2px var(--red-1)); /* 發光效果 */
+    filter: drop-shadow(0px 0px 2px var(--theme-1)); /* 發光效果 */
   }
 
   /* 當底部有 BOTTOM_BANNER 時，加大間距 */
@@ -222,21 +218,11 @@ const footerWithBottomBanner =
 
   /* footer 中的圖標 */
   .footer-info-sep {
-    width: 24px;
-    height: 24px;
-    opacity: 0.8;
-    /* 利用這種方式把圖片的 url (javascript) 放入 css */
-    /* 定義變數在 style lang ... define:vars= ... */
-    background: var(--imageUrl) no-repeat center / 80%;
-
-    animation: rotate-all 3s infinite;
-    animation-timing-function: linear;
-  }
-
-  @keyframes rotate-all {
-    100% {
-      transform: rotate(360deg);
-    }
+    width: 11px;
+    height: 19px;
+    margin: 0 10px 0 4px;
+    background: var(--sao-crystal);
+    clip-path: polygon(50% 0, 100% 35%, 50% 100%, 0 35%);
   }
 
   @keyframes transform-all {

@@ -85,10 +85,10 @@ const showToc = isPost && toc && headings.length > 0;
       align-items: center;
       width: 40px;
       height: 40px;
-      background: var(--red-3);
-      color: #fff;
+      background: var(--theme-3);
+      color: var(--theme-on);
       font-weight: bold;
-      box-shadow: var(--shadow-red-6-shadow);
+      box-shadow: var(--shadow-theme-6-shadow);
       border-radius: 8px;
       margin: 20px;
       transition: 0.3s;
@@ -101,7 +101,7 @@ const showToc = isPost && toc && headings.length > 0;
     }
 
     .current {
-      background: var(--red-1);
+      background: var(--theme-1);
     }
 
     :global([data-theme='dark']) & {

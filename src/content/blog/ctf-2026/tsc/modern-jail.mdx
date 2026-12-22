@@ -17,11 +17,11 @@ import Details from "@/components/mdx/Details.astro";
 
 # TSC CTF 2026 WEB : Modern Jail
 
-## <Color c="red-0">題目</Color>
+## <Color c="theme-2">題目</Color>
 
 ![image](@assets/blog-images/2026/tsc/modern-jail/question.png)
 
-## <Color c="red-0">解題過程</Color>
+## <Color c="theme-2">解題過程</Color>
 
 1. 從 `server.lua` 中我們能發現 `load(code, "user", "t", env)` ，伺服器把 POST body 當 Lua chunk
    執行，這是一題 Lua jailbreak 。其中「獨立環境 table」是題目作者透過 load function 的第四個參數 env 明確指定的

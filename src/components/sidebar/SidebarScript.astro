@@ -37,6 +37,7 @@
         el.classList.remove("hidden")
       );
       $$(".sidebar-toc-sidebar").forEach((el) => el.classList.add("hidden"));
+      document.dispatchEvent(new Event("sao-menu:open"));
     };
 
     $$(".sidebar-toc-btn").forEach((btn) => {
@@ -63,6 +64,7 @@
       if (isMobileNavAnim) return;
       isMobileNavAnim = true;
       document.body.classList.toggle("mobile-nav-on");
+      document.dispatchEvent(new Event("sao-menu:open"));
       mask?.classList.remove("hide");
       setTimeout(() => {
         isMobileNavAnim = false;
@@ -104,7 +106,9 @@
       );
     });
 
-    const menuLinkHandler = () => {
+    const menuLinkHandler = (event: Event) => {
+      // 觸控第一次點圓鈕只是展開子選單，不要關掉手機選單
+      if (event.defaultPrevented) return;
       if (isMobileNavAnim || !document.body.classList.contains("mobile-nav-on"))
         return;
       setTimeout(() => {
@@ -113,7 +117,7 @@
       }, 200);
     };
 
-    $$("#mobile-nav .sidebar-menu-link-dummy").forEach((link) => {
+    $$("#mobile-nav .sao-menu a").forEach((link) => {
       link.addEventListener("click", menuLinkHandler);
       cleanupFunctions.push(() =>
         link.removeEventListener("click", menuLinkHandler)

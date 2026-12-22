@@ -2,23 +2,24 @@
 import type { HTMLAttributes } from "astro/types";
 import { Icon } from "astro-icon/components";
 
-type Props = HTMLAttributes<"a">;
+type Props = HTMLAttributes<"a"> & { icon: string };
 
-const { href, ...props } = Astro.props;
+const { href, icon, ...props } = Astro.props;
 ---
 
 <span class="main-nav-link-wrap">
-  <Icon name="fa6-solid:yin-yang" class="main-nav-icon" size={24} />
+  <Icon name={icon} class="main-nav-icon" size={20} />
   <a class="main-nav-link" href={href} {...props}><slot /></a>
 </span>
 
 <style lang="stylus">
   .main-nav-link-wrap {
-    color: var(--red-0);
+    color: var(--theme-0);
     opacity: 0.8;
     text-decoration: none;
     padding: 0 15px;
     display: flex;
+    align-items: center;
     transition: .3s;
 
     @media screen and (max-width: 959px) {
@@ -33,12 +34,12 @@ const { href, ...props } = Astro.props;
       opacity: 1;
     }
     &:hover .main-nav-icon {
-      transform: rotate(90deg) scale(1.1);
+      transform: scale(1.15);
     }
   }
 
   .main-nav-link {
-    color: var(--red-0);
+    color: var(--theme-0);
     opacity: 0.7;
     text-decoration: none;
     transition: opacity 0.2s;
@@ -49,13 +50,13 @@ const { href, ...props } = Astro.props;
 
   :global([data-theme='dark']) {
     .main-nav-link, .main-nav-link-wrap {
-      color: var(--red-2);
+      color: var(--theme-2);
     }
   }
 
   .main-nav-icon {
     opacity: 0.8;
-    color: var(--red-0);
+    color: var(--theme-0);
     text-decoration: none;
     display: block;
     padding: 15px 5px;
@@ -63,7 +64,6 @@ const { href, ...props } = Astro.props;
     align-items: center;
     font-size: 24px;
     font-weight: 400;
-    transform: rotate(90deg);
     transition: transform 0.3s, color 0.3s;
     cursor: pointer;
     will-change: transform;

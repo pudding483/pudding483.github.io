@@ -1,49 +1,58 @@
 import { useCallback, useEffect, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowUp } from "@fortawesome/free-solid-svg-icons";
+import type { AnimationEvent } from "react";
 
 import "../../styles/top.stylus";
 
-export default function ToTop({ url }: { url: string }) {
-  const [opacity, setOpacity] = useState(0);
+const scrollToTop = (behavior: ScrollBehavior) =>
+  window.scrollTo({ top: 0, behavior });
+
+export default function ToTop() {
+  const [visible, setVisible] = useState(false);
+  const [pressed, setPressed] = useState(false);
+
   const handleClick = useCallback(() => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    // 減少動態效果時沒有波紋動畫可等，直接回頂端
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      scrollToTop("auto");
+      return;
+    }
+    setPressed(true);
   }, []);
 
-  const scrollHandler = useCallback(() => {
-    if (document.documentElement.scrollTop < 10) {
-      setOpacity(0);
-    } else {
-      setOpacity(1);
-    }
+  // 時間全部由 top.stylus 決定：第一圈波紋散開後才捲動，最後一圈結束後水晶浮回來
+  const handleAnimationEnd = useCallback((event: AnimationEvent) => {
+    const { classList } = event.target as HTMLElement;
+    if (classList.contains("ripple-first")) scrollToTop("smooth");
+    if (classList.contains("ripple-last")) setPressed(false);
   }, []);
 
   useEffect(() => {
+    const scrollHandler = () => {
+      setVisible(document.documentElement.scrollTop >= 10);
+    };
     scrollHandler();
     window.addEventListener("scroll", scrollHandler);
     return () => {
       window.removeEventListener("scroll", scrollHandler);
     };
-  }, [scrollHandler]);
+  }, []);
 
   return (
-    <div
-      className="sidebar-top"
+    <button
+      type="button"
+      className={["sidebar-top", visible && "show", pressed && "pressed"]
+        .filter(Boolean)
+        .join(" ")}
       onClick={handleClick}
-      style={{
-        opacity: opacity,
-      }}
+      onAnimationEnd={handleAnimationEnd}
+      aria-label="回到頂端"
     >
-      <img
-        src={`${url}/images/taichi.png`}
-        height={50}
-        width={50}
-        alt="backtop"
-      />
-      <FontAwesomeIcon icon={faArrowUp} className="arrow-up" />
-    </div>
+      <span className="ripple ripple-first" />
+      <span className="ripple ripple-second" />
+      <span className="ripple ripple-last" />
+      <span className="crystal-float">
+        <span className="crystal" />
+      </span>
+    </button>
   );
 }

@@ -15,11 +15,11 @@ import Details from "@/components/mdx/Details.astro";
 
 # No Hack No CTF 2025 Web : XXS-XSS
 
-## <Color c="red-0">題目</Color>
+## <Color c="theme-2">題目</Color>
 
 ![image](@assets/blog-images/no-hack-no-ctf/XXS-XSS-question.png)
 
-## <Color c="red-0">解題過程(After Event)</Color>
+## <Color c="theme-2">解題過程(After Event)</Color>
 
 1. 初看感覺又是一題要偷 admin bot 手中的 cookie flag 的 XSS 題。但是仔細 CR(code review) 會發現細節不太一樣，這題需要讓 bot 想辦法造訪 (visit) 到 `/` 根目錄 (`request.remote_addr` 限定要以 `127.0.0.1` 的域名發送的請求)，才能拿到有 flag 的 `index.html`
    - `/visit` 底下：
@@ -161,7 +161,7 @@ print("payload message :", payload_response.text)
 
 &emsp;
 
-## <Color c="red-0">心得</Color>
+## <Color c="theme-2">心得</Color>
 
 1. 我在測試過程中遇到的第一個問題。我一開始把 name 直接接在最外層 url 和 nonce 中間，就像是底下這樣，但是這會導致在第一次送資料給 bot 時， name 這個 key 會直接被 dropped ，導致後續 name 是空的
 

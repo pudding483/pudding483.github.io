@@ -1,42 +1,128 @@
+// 回到頂端：SAO 玩家頭上的游標水晶
 .sidebar-top {
+  /* ===== 動畫參數：時間越大越慢 ===== */
+  --bob-height: 7px; /* hover 起伏的高度 */
+  --bob-duration: 1.6s; /* hover 起伏一次的時間 */
+  --drop-duration: .4s; /* 按下後落到水面的時間 */
+  --ripple-duration: .9s; /* 每圈波紋散開的時間，第一圈散完才捲回頂端 */
+  --ripple-stagger: .2s; /* 波紋之間相隔多久 */
+  --ripple-scale: 2.3; /* 波紋散開的大小 */
+  /* ================================== */
+
   position: fixed;
   bottom: 30px;
   right: 30px;
   width: 50px;
-  height: 50px;
-  background-color: var(--color-wrap);
-  border-radius: 50%;
-  font-family: font-icon;
-  box-shadow: 1px 2px 10px rgba(0, 0, 0, .2);
+  height: 60px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: none;
   z-index: 999;
   user-select: none;
-  transition: opacity 1s;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .6s, visibility .6s;
   cursor: pointer;
 
-  img {
-    transition: .3s;
-    animation: rotate-all 3s linear infinite;
+  &.show, &.pressed {
     opacity: 1;
+    visibility: visible;
   }
 
-  .arrow-up {
+  .crystal-float {
+    transition: transform .5s ease-out;
+  }
+
+  .crystal {
+    display: block;
+    width: 28px;
+    height: 48px;
+    background: var(--sao-crystal);
+    clip-path: polygon(50% 0, 100% 35%, 50% 100%, 0 35%);
+    animation: crystal-spin 4s linear infinite;
+  }
+
+  // 波紋壓扁成橢圓，看起來像從斜上方看水面
+  .ripple {
     position: absolute;
-    left: 10px;
-    top: 10px;
-    transition: .3s;
+    left: 50%;
+    bottom: -8px;
+    width: 44px;
+    height: 16px;
+    margin-left: -22px;
+    box-sizing: border-box;
+    border: 2px solid var(--sao-crystal);
+    border-radius: 50%;
     opacity: 0;
-    width: 30px;
-    height: 30px;
-    color: var(--red-1);
-    text-align: center;
+    pointer-events: none;
   }
 
-  &:hover {
-    img {
-      opacity: 0;
+  &.pressed {
+    // 避免動畫途中重複點擊
+    pointer-events: none;
+
+    .crystal-float {
+      animation: crystal-drop var(--drop-duration) ease-in forwards;
     }
-    .arrow-up {
-      opacity: 1;
+
+    .ripple {
+      animation: crystal-ripple var(--ripple-duration) var(--drop-duration) ease-out;
     }
+
+    .ripple-second {
+      animation-delay: calc(var(--drop-duration) + var(--ripple-stagger));
+    }
+
+    .ripple-last {
+      animation-delay: calc(var(--drop-duration) + var(--ripple-stagger) * 2);
+    }
+  }
+}
+
+// 觸控裝置點完會殘留 hover，只在真的有滑鼠時起伏
+@media (hover: hover) {
+  .sidebar-top:hover:not(.pressed) .crystal-float {
+    animation: crystal-bob var(--bob-duration) ease-in-out infinite;
+  }
+}
+
+@keyframes crystal-spin {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes crystal-bob {
+  50% {
+    transform: translateY(calc(var(--bob-height) * -1));
+  }
+}
+
+// 先微微提起再落下，才有落到水面的重量感
+@keyframes crystal-drop {
+  40% {
+    transform: translateY(-10px);
+  }
+  to {
+    transform: translateY(10px);
+  }
+}
+
+@keyframes crystal-ripple {
+  from {
+    opacity: .9;
+    transform: scale(.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(var(--ripple-scale));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-top .crystal,
+  .sidebar-top .crystal-float {
+    animation: none !important;
   }
 }

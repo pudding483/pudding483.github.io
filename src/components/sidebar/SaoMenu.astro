@@ -1,0 +1,406 @@
+---
+// SAO 遊戲選單：左排圓鈕是網站選單，右側面板是各選項的子選單
+import { getCollection } from "astro:content";
+import { Icon } from "astro-icon/components";
+
+import { BASE_URL, FRIEND, MENU, SOCIAL } from "../../utils/config";
+import { __ } from "../../utils/i18n";
+
+type SubItem = {
+  label: string;
+  href: string;
+  icon: string;
+  title?: string;
+  external?: boolean;
+};
+
+const MAX_POSTS = 5;
+const MAX_CATEGORIES = 2;
+const MAX_TAGS = 4;
+
+const posts = (await getCollection("blog")).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+// 依文章數由多到少取前幾名
+const topNames = (names: string[], limit: number) => {
+  const counts = new Map<string, number>();
+  names.forEach((name) => counts.set(name, (counts.get(name) ?? 0) + 1));
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([name]) => name);
+};
+
+const SOCIAL_LABELS: Record<string, string> = {
+  email: "Email",
+  github: "GitHub",
+  discord: "Discord",
+};
+
+// key 對應 config.ts 裡 menu 的 name，沒列在這裡的選項就只有標題、沒有子選單
+const subItems: Record<string, SubItem[]> = {
+  home: posts.slice(0, MAX_POSTS).map((post) => ({
+    // 面板很窄，只留「比賽 : 題目」的題目名稱
+    label: post.data.title.split(" : ").pop()!,
+    title: post.data.title,
+    href: `${BASE_URL}/blog/${post.id}`,
+    icon: "fa6-solid:file-lines",
+  })),
+  archives: [
+    ...topNames(
+      posts.flatMap((post) => post.data.categories ?? []),
+      MAX_CATEGORIES,
+    ).map((name) => ({
+      label: name,
+      href: `${BASE_URL}/categories/${encodeURIComponent(name)}`,
+      icon: "fa6-solid:folder",
+    })),
+    ...topNames(
+      posts.flatMap((post) => post.data.tags ?? []),
+      MAX_TAGS,
+    ).map((name) => ({
+      label: name,
+      href: `${BASE_URL}/tags/${encodeURIComponent(name)}`,
+      icon: "fa6-solid:tag",
+    })),
+  ],
+  about: Object.entries(SOCIAL ?? {}).map(([name, href]) => ({
+    label: SOCIAL_LABELS[name] ?? name,
+    href,
+    icon: name === "email" ? "fa6-solid:envelope" : `fa6-brands:${name}`,
+    external: true,
+  })),
+  friends: FRIEND.map((friend) => ({
+    label: friend.name,
+    title: friend.desc,
+    href: friend.url,
+    icon: "fa6-solid:user",
+    external: true,
+  })),
+};
+
+// 目前頁面屬於哪個選項：分類頁和標籤頁算歸檔，其餘（文章、分頁）算首頁
+const path = Astro.url.pathname.slice(BASE_URL.length) || "/";
+const matchedIndex = MENU.findIndex(
+  ({ name, url }) =>
+    (url !== "/" && path.startsWith(url)) ||
+    (name === "archives" && /^\/(categories|tags)\//.test(path)),
+);
+const currentIndex = Math.max(matchedIndex, 0);
+---
+
+<nav
+  class="sao-menu"
+  aria-label="SAO menu"
+  data-current={currentIndex}
+  style={`--rows: ${MENU.length}`}
+>
+  {
+    MENU.map((item, index) => (
+      <div class:list={["sao-item", { "is-open": index === currentIndex }]}>
+        <a
+          class="sao-orb"
+          href={`${BASE_URL}${item.url}`}
+          aria-label={__(item.name)}
+          style={`--i: ${index}`}
+        >
+          <Icon name={item.icon} />
+        </a>
+        <div class="sao-panel" style={`--row: ${index}`}>
+          <a class="sao-panel-title" href={`${BASE_URL}${item.url}`}>
+            {__(item.name)}
+            <Icon name="fa6-solid:chevron-right" />
+          </a>
+          {(subItems[item.name] ?? []).map((sub, subIndex) => (
+            <a
+              class="sao-plate"
+              href={sub.href}
+              title={sub.title}
+              style={`--i: ${subIndex}`}
+              {...(sub.external && {
+                target: "_blank",
+                rel: "noopener external nofollow noreferrer",
+              })}
+            >
+              <Icon name={sub.icon} />
+              <span>{sub.label}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    ))
+  }
+</nav>
+
+<style lang="stylus">
+  .sao-menu {
+    /* ===== 動畫速度參數：數字越大越慢 ===== */
+    --sao-time-scale: 1; /* 總開關：1.5 = 全部慢 1.5 倍，0.5 = 快一倍 */
+
+    --orb-duration: 0.6s; /* 每顆圓鈕落下的時間 */
+    --orb-stagger: 0.16s; /* 圓鈕之間相隔多久 */
+    --plate-duration: 0.55s; /* 每片面板滑出的時間 */
+    --plate-stagger: 0.1s; /* 面板之間相隔多久 */
+    --plate-wait: 0.9s; /* 選單剛打開時，面板等圓鈕落下多久才滑出 */
+    --hover-duration: 0.35s; /* 變成橘色的時間 */
+    --loader-wait: 0.6s; /* 第一次進站時，等載入畫面拉開多久才開始（不受總開關影響） */
+    /* ====================================== */
+
+    --start: 0s;
+    --orb-size: 48px;
+    --orb-gap: 12px;
+    display: grid;
+    grid-template-columns: var(--orb-size) minmax(0, 1fr);
+    grid-template-rows: repeat(var(--rows), auto) 1fr;
+    column-gap: 18px;
+    row-gap: var(--orb-gap);
+    flex-shrink: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 16px 16px 20px;
+
+    a {
+      text-decoration: none;
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--sao-active);
+      outline-offset: 3px;
+    }
+  }
+
+  /* 讓圓鈕和面板直接成為 grid 的項目，HTML 仍保持「圓鈕 → 它的面板」的鍵盤順序 */
+  .sao-item {
+    display: contents;
+  }
+
+  .sao-orb {
+    grid-column: 1;
+    display: grid;
+    place-items: center;
+    width: var(--orb-size);
+    height: var(--orb-size);
+    border-radius: 50%;
+    background: var(--sao-orb);
+    color: var(--sao-orb-icon);
+    box-shadow: var(--sao-shadow);
+    font-size: 19px;
+    transition-property: background, color;
+    transition-duration: calc(var(--hover-duration) * var(--sao-time-scale));
+  }
+
+  .sao-orb:hover,
+  .is-open .sao-orb {
+    background: var(--sao-orb-active);
+    color: #fff;
+  }
+
+  /* 所有面板疊在同一格，高度取最高的那個，切換時版面才不會跳動 */
+  .sao-panel {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    position: relative;
+    visibility: hidden;
+
+    /* 指向圓鈕的小三角 */
+    &:before {
+      content: "";
+      position: absolute;
+      top: calc(var(--row) * (var(--orb-size) + var(--orb-gap)) + 17px);
+      left: -16px;
+      border: 7px solid transparent;
+      border-right-color: var(--sao-active);
+    }
+  }
+
+  .is-open .sao-panel {
+    visibility: visible;
+  }
+
+  .sao-panel-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 6px 2px 8px;
+    border-bottom: 2px solid var(--sao-active);
+    color: var(--color-default);
+    font-weight: bold;
+
+    svg {
+      font-size: 11px;
+    }
+
+    &:hover {
+      color: var(--color-link);
+    }
+  }
+
+  .sao-plate {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 7px;
+    padding: 0 10px;
+    border-radius: 3px;
+    background: var(--sao-plate);
+    color: var(--sao-plate-text);
+    box-shadow: var(--sao-shadow);
+    font-size: 14px;
+    line-height: 34px;
+    transition-property: background, color;
+    transition-duration: calc(var(--hover-duration) * var(--sao-time-scale));
+
+    svg {
+      flex: none;
+      width: 14px;
+    }
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: var(--sao-active);
+      color: var(--sao-active-text);
+    }
+  }
+
+  /* 切換選項：面板依序滑出 */
+  .is-switching .is-open .sao-plate {
+    animation: sao-slide calc(var(--plate-duration) * var(--sao-time-scale)) calc(var(--i) * var(--plate-stagger) * var(--sao-time-scale)) cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
+  }
+
+  .is-first-visit {
+    --start: var(--loader-wait);
+  }
+
+  /* 打開選單：圓鈕由上往下落，接著面板滑出 */
+  .is-opening {
+    .sao-orb {
+      animation: sao-drop calc(var(--orb-duration) * var(--sao-time-scale)) calc(var(--start) + var(--i) * var(--orb-stagger) * var(--sao-time-scale)) cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
+    }
+
+    .is-open .sao-panel:before,
+    .is-open .sao-panel-title {
+      animation: sao-fade calc(var(--plate-duration) * var(--sao-time-scale)) calc(var(--start) + var(--plate-wait) * var(--sao-time-scale)) backwards;
+    }
+
+    .is-open .sao-plate {
+      animation: sao-slide calc(var(--plate-duration) * var(--sao-time-scale)) calc(var(--start) + (var(--plate-wait) + var(--i) * var(--plate-stagger)) * var(--sao-time-scale)) cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
+    }
+  }
+
+  @keyframes sao-drop {
+    from {
+      opacity: 0;
+      transform: translateY(calc((var(--i) + 1) * -60px));
+    }
+  }
+
+  @keyframes sao-slide {
+    from {
+      opacity: 0;
+      transform: translateX(-18px);
+    }
+  }
+
+  @keyframes sao-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sao-menu * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  // 滑鼠停留多久才切換，避免斜著移向面板時誤觸其他圓鈕
+  const HOVER_DELAY_MS = 120;
+
+  const restartAnimation = (menu: HTMLElement, ...names: string[]) => {
+    menu.classList.remove("is-opening", "is-switching", "is-first-visit");
+    void menu.offsetWidth; // 強制重排，動畫才會重新播放
+    menu.classList.add(...names);
+  };
+
+  const bindMenu = (menu: HTMLElement) => {
+    const items = Array.from(menu.querySelectorAll<HTMLElement>(".sao-item"));
+    const currentItem = items[Number(menu.dataset.current)];
+    let timer = 0;
+    let isTouch = false;
+
+    const open = (item: HTMLElement) => {
+      if (item.classList.contains("is-open")) return;
+      items.forEach((el) => el.classList.toggle("is-open", el === item));
+      restartAnimation(menu, "is-switching");
+    };
+
+    items.forEach((item) => {
+      const orb = item.querySelector<HTMLElement>(".sao-orb")!;
+      orb.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "mouse") return;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => open(item), HOVER_DELAY_MS);
+      });
+      orb.addEventListener("pointerleave", () => window.clearTimeout(timer));
+      // 觸控也會觸發 focus，只有鍵盤操作才在這裡展開
+      orb.addEventListener("focus", () => {
+        if (orb.matches(":focus-visible")) open(item);
+      });
+    });
+
+    menu.addEventListener("pointerdown", (event) => {
+      isTouch = event.pointerType !== "mouse";
+    });
+
+    // 觸控沒有 hover：第一次點圓鈕只展開，再點一次才換頁。
+    // 用 capture 搶在手機選單的「點連結就關閉」之前擋下
+    menu.addEventListener(
+      "click",
+      (event) => {
+        const orb = (event.target as Element).closest(".sao-orb");
+        const item = orb?.closest<HTMLElement>(".sao-item");
+        if (!isTouch || !item || item.classList.contains("is-open")) return;
+        event.preventDefault();
+        open(item);
+      },
+      true,
+    );
+
+    menu.addEventListener("pointerleave", (event) => {
+      window.clearTimeout(timer);
+      if (event.pointerType === "mouse" && currentItem) open(currentItem);
+    });
+  };
+
+  const playOpening = () => {
+    document
+      .querySelectorAll<HTMLElement>(".sao-menu")
+      .forEach((menu) => restartAnimation(menu, "is-opening"));
+  };
+
+  // 開場動畫只在第一次進站和打開選單時播放，站內換頁不重播
+  let hasPlayed = false;
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>(".sao-menu").forEach(bindMenu);
+    if (!hasPlayed) {
+      document
+        .querySelectorAll<HTMLElement>(".sao-menu")
+        .forEach((menu) =>
+          restartAnimation(menu, "is-opening", "is-first-visit"),
+        );
+    }
+    hasPlayed = true;
+  });
+  document.addEventListener("sao-menu:open", playOpening);
+</script>
