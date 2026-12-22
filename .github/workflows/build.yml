@@ -1,9 +1,9 @@
 ﻿name: Build
 
 on:
-  # push:
-  #   branches:
-  #     - main
+  push:
+    branches:
+      - main
   workflow_dispatch: # 暫時設定為手動觸發，避免頻繁觸發 CI
   pull_request:
     branches:
