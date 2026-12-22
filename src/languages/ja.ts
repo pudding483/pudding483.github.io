@@ -35,7 +35,7 @@ export default {
 
   not_found: {
     title: "4 0 4 (ﾟ⊿ﾟ)ﾂ",
-    subtitle: "満 身 創 痍",
+    subtitle: "転移失敗：この階層は存在しません",
   },
 
   post: {

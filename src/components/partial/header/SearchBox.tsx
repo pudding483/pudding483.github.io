@@ -122,7 +122,6 @@ export default function SearchBox({
               </ul>
             </div>
           </div>
-          <img className="reimu-bg" src={`${url}/images/reimu.png`} />
         </div>
       </div>
     </>

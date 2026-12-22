@@ -20,6 +20,7 @@ export interface SidebarConfig {
 export interface MenuConfig {
   name: string;
   url: string;
+  icon: string; // astro-icon 的圖示名稱
 }
 
 export interface BannerSrcSetConfig {

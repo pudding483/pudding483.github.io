@@ -15,13 +15,14 @@ export default {
   },
 
   // widgets: ["recent_posts", "category", "tag", "tagcloud"],
-  widgets: ["recent_posts", "category", "tag"],
+  // 最新文章、分類、標籤已經收進側欄的 SAO 選單，這裡不重複顯示
+  widgets: [],
 
   menu: [
-    { name: "home", url: "/" },
-    { name: "archives", url: "/archives" },
-    { name: "about", url: "/about" },
-    { name: "friends", url: "/friends" },
+    { name: "home", url: "/", icon: "fa6-solid:house" },
+    { name: "archives", url: "/archives", icon: "fa6-solid:book" },
+    { name: "about", url: "/about", icon: "fa6-solid:user" },
+    { name: "friends", url: "/friends", icon: "fa6-solid:user-group" },
   ],
 
   banner: "/images/banner.webp", // which means themes/reimu/source/images/banner.webp
@@ -219,7 +220,7 @@ export default {
 
   preloader: {
     enable: true,
-    text: "少女祈禱中...",
+    text: "LINK START",
     rotate: true, // whether to rotate the icon
   },
 
@@ -235,10 +236,10 @@ export default {
           move: ["emit"],
           easing: "easeOutExpo",
           colors: [
-            "var(--red-1)",
-            "var(--red-2)",
-            "var(--red-3)",
-            "var(--red-4)",
+            "var(--theme-1)",
+            "var(--theme-2)",
+            "var(--theme-3)",
+            "var(--theme-4)",
           ],
           number: 20,
           duration: [1200, 1800],
@@ -251,7 +252,7 @@ export default {
           shape: "circle",
           move: ["diffuse"],
           easing: "easeOutExpo",
-          colors: ["var(--red-0)"],
+          colors: ["var(--theme-0)"],
           number: 1,
           duration: [1200, 1800],
           shapeOptions: {

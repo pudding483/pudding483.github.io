@@ -22,8 +22,8 @@
     font-size: 0.9em;
     
     border-radius: 6px;
-    background-color: var(--red-5-5);
-    color: var(--red-2);
+    background-color: var(--theme-5-5);
+    color: var(--theme-2);
   }
 
   // 避免這段樣式影響到 Expressive Code 或一般的程式碼區塊
@@ -69,7 +69,7 @@
     &:hover {
       &::marker {
         transition: color 0.2s;
-        color: var(--red-1);
+        color: var(--theme-1);
       }
     }
   }
@@ -117,8 +117,8 @@
   }
 
   blockquote {
-    background: var(--red-5-5);
-    border-left: 6px var(--red-4) solid;
+    background: var(--theme-5-5);
+    border-left: 6px var(--theme-4) solid;
     margin: 28px 0;
     border-radius: 12px;
     transition: 0.3s;
@@ -143,7 +143,7 @@
   details {
     padding: 16px 12px;
     border-radius: 12px;
-    background-color: var(--red-5-5);
+    background-color: var(--theme-5-5);
     box-shadow: var(--shadow-meta);
     transition: 0.3s;
 
@@ -163,15 +163,15 @@
   }
 
   summary:hover {
-    background-color: var(--red-5);
+    background-color: var(--theme-5);
   }
 
   details[open] summary {
-    background-color: var(--red-5);
+    background-color: var(--theme-5);
   }
 
   details[open] summary:hover {
-    background-color: var(--red-5);
+    background-color: var(--theme-5);
   }
 
   details .detail-content {
