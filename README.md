@@ -1,8 +1,5 @@
 <div align = center>
   <h1>483's Blog</h1>
-  <img alt="version" src="https://img.shields.io/github/package-json/v/pudding483/pudding483.github.io?label=version">
-  <img alt="GitHub License" src="https://img.shields.io/github/license/pudding483/pudding483.github.io">
-  <img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/pudding483/pudding483.github.io">
 
 ⚔️ LINK START ⚔️
 
