@@ -50,6 +50,9 @@
   --color-code-background: #f8f8f8;
   --color-header-background: rgba(255, 255, 255, 0.9);
   --color-footer-background: #fff;
+  /* 頁尾文字疊在底部圖上，要比一般灰字和連結深才看得清楚 */
+  --color-footer-text: #333;
+  --color-footer-link: #7a4000;
   --color-mobile-nav-background: #fff;
   --color-wrap: #fff;
 
@@ -98,6 +101,8 @@
   --color-code-background: rgba(232, 232, 232, 0.2);
   --color-header-background: #222222;
   --color-footer-background: #21252b;
+  --color-footer-text: var(--grey-9);
+  --color-footer-link: var(--color-link);
   --color-mobile-nav-background: #21252b;
   --color-wrap: #272b30;
 

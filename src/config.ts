@@ -46,7 +46,19 @@ export default {
 
   bottom_banner: {
     enable: true,
-    src: "/images/bottom-banner.webp",
+    src: "/images/bottom-banner.webp", // 首頁，也是其他頁面的預設圖
+    // 各分頁自己的底部圖；position 是圖片的對齊位置，避免人物的頭被切掉
+    pages: {
+      archives: {
+        src: "/images/bottom-banners/archives.webp",
+        position: "center 75%",
+      },
+      about: { src: "/images/bottom-banners/about.webp" },
+      friends: {
+        src: "/images/bottom-banners/friends.webp",
+        position: "center 12%",
+      },
+    },
   },
 
   footer: {

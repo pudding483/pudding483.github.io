@@ -40,6 +40,10 @@ export interface TranslationConfig {
 export interface BottomBannerConfig {
   enable: boolean;
   src: string;
+  // 圖片的對齊位置（CSS object-position），沒寫就對齊底部
+  position?: string;
+  // 各分頁自己的底部圖，沒列到的頁面用上面的 src
+  pages?: Record<string, { src: string; position?: string }>;
 }
 
 export interface FooterConfig {
