@@ -5,6 +5,8 @@ import { totalCount, totalReadingTime } from "../utils/wordCount";
 import { SITE, BOTTOM_BANNER, FOOTER } from "../utils/config";
 import { __ } from "../utils/i18n";
 
+import DualSwords from "./partial/DualSwords.astro";
+
 const totalcount = await totalCount();
 const totalmin2read = await totalReadingTime();
 
@@ -36,7 +38,7 @@ const footerWithBottomBanner =
             : " ~ Now"
         }
         &nbsp;
-        <span class="footer-info-sep"></span>
+        <span class="footer-info-sep"><DualSwords /></span>
         {SITE.author || SITE.title}
       </div>
       {
@@ -218,11 +220,8 @@ const footerWithBottomBanner =
 
   /* footer 中的圖標 */
   .footer-info-sep {
-    width: 11px;
-    height: 19px;
+    display: inline-flex;
     margin: 0 10px 0 4px;
-    background: var(--sao-crystal);
-    clip-path: polygon(50% 0, 100% 35%, 50% 100%, 0 35%);
   }
 
   @keyframes transform-all {

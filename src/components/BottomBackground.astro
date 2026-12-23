@@ -3,9 +3,16 @@
 
 import { BOTTOM_BANNER } from "../utils/config";
 import { urlFor } from "../utils/urlFor";
+
+type Props = {
+  // 內容少的頁面也要顯示底部圖（手機除外）
+  always?: boolean;
+};
+
+const { always = false } = Astro.props;
 ---
 
-<div class="bottom-bg-container">
+<div class="bottom-bg-container" data-always={always ? "" : undefined}>
   <img
     class="bottom-bg-img"
     src={urlFor(BOTTOM_BANNER.src)}
@@ -40,9 +47,10 @@ import { urlFor } from "../utils/urlFor";
     const bodyHeight = document.body.scrollHeight;
     const windowHeight = window.innerHeight;
     const isNarrowScreen = window.matchMedia("(max-width: 767px)").matches;
+    const always = !!bottomImg.closest("[data-always]");
 
     // 如果內容太少（比視窗高度還小），隱藏底部圖，避免跟 banner 打架
-    if (isNarrowScreen || bodyHeight < windowHeight * 1.5) {
+    if (isNarrowScreen || (!always && bodyHeight < windowHeight * 1.5)) {
       bottomImg.classList.add("hide-bottom-bg");
       deactivateBottomBg();
       // 如果沒有底部圖 footer 就維持原本的大小
@@ -63,6 +71,50 @@ import { urlFor } from "../utils/urlFor";
   window.addEventListener("resize", checkBackgroundCollision);
   document.addEventListener("astro:page-load", checkBackgroundCollision);
 </script>
+
+{/* 卡片在各頁面和留言元件裡，所以用全域樣式；加 #main 是為了蓋過它們原本的底色 */}
+<style is:global>
+  /* 註冊成百分比，hover 時透明度才能平滑變化 */
+  @property --overlap-clear {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 95%;
+  }
+
+  /* 手機沒有底部圖，維持實心 */
+  @media screen and (min-width: 768px) {
+    /* 內容和頁尾之間留空，讓底部圖露出來，也不會和上方 banner 擠在一起 */
+    .footer-bg-wrapper:has(> [data-always]) {
+      margin-top: 180px;
+    }
+
+    /* 這些卡片很高，整張透明會透出上方 banner，所以只讓蓋到底部圖的那段變透明 */
+    #main .bottom-overlap-card.has-bottom-overlap,
+    #main #comments.has-bottom-overlap {
+      --overlap-color: color-mix(
+        in srgb,
+        var(--color-wrap),
+        transparent var(--overlap-clear)
+      );
+      background: linear-gradient(
+        to top,
+        var(--overlap-color) max(0px, var(--post-wrap-overlap-px) - 120px),
+        var(--color-wrap) var(--post-wrap-overlap-px)
+      );
+      transition: --overlap-clear 0.3s;
+    }
+
+    #main .bottom-overlap-card.is-full-bottom-overlap,
+    #main #comments.is-full-bottom-overlap {
+      background: var(--overlap-color);
+    }
+
+    #main .bottom-overlap-card.has-bottom-overlap:hover,
+    #main #comments.has-bottom-overlap:hover {
+      --overlap-clear: 20%;
+    }
+  }
+</style>
 
 <style lang="scss">
   .bottom-bg-container {

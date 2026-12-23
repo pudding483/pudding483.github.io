@@ -63,9 +63,9 @@ export default {
   },
 
   social: {
-    email: "mailto:andyshen0211@gmail.com",
+    email: "mailto:andyshen.backup@gmail.com",
     github: "https://github.com/pudding483",
-    discord: "https://discordapp.com/users/297551909118803969",
+    discord: "https://discord.com/users/1544597904461668462",
     // google: "https://plus.google.com/yourname",
     // twitter: "https://twitter.com/yourname",
     // facebook: "https://www.facebook.com/yourname",

@@ -12,7 +12,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import HeaderTitle from "../components/partial/header/HeaderTitle.astro";
 import DateComponent from "../components/post/Date.astro"; // 改名避免衝突
 import Comment from "../components/post/Comment.astro";
+import BottomBackground from "../components/BottomBackground.astro";
 import Footer from "../components/Footer.astro";
+import PostWrapTransparencyScript from "../components/partial/PostWrapTransparencyScript.astro";
 
 import FriendCard from "../components/mdx/FriendCard.astro";
 
@@ -35,7 +37,7 @@ const pubDate = new Date(); // 或者固定一個日期
       itemtype="https://schema.org/BlogPosting"
       data-aos="fade-up"
     >
-      <div class="article-inner">
+      <div class="article-inner bottom-overlap-card">
         <div class="article-meta">
           <DateComponent pubDate={pubDate} />
         </div>
@@ -55,10 +57,28 @@ const pubDate = new Date(); // 或者固定一個日期
     <Comment comment={true} />
   </section>
 
-  <Footer slot="footer" />
+  <!-- Footer -->
+  <div slot="footer" class="footer-bg-wrapper">
+    <BottomBackground always />
+    <Footer />
+  </div>
 </BaseLayout>
 
+<PostWrapTransparencyScript />
+
 <style>
+  /* 內容要疊在底部圖上面 */
+  #main {
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-bg-wrapper {
+    width: 100%;
+    position: relative;
+    isolation: isolate;
+  }
+
   .hr-line {
     margin: 12px 36px;
     opacity: 0.3;

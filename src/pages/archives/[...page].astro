@@ -12,6 +12,7 @@ import TagList from "../../components/partial/TagList.astro";
 import Pagination from "../../components/Pagination.astro";
 import BottomBackground from "../../components/BottomBackground.astro";
 import Footer from "../../components/Footer.astro";
+import PostWrapTransparencyScript from "../../components/partial/PostWrapTransparencyScript.astro";
 
 // Homepage uses paginate to generate route pages (Astro built-in helper)
 export async function getStaticPaths({ paginate }: { paginate: Function }) {
@@ -79,7 +80,7 @@ posts.forEach((post) => {
 
   <!-- Content -->
   <section id="main" aria-label="Main content">
-    <div class="archives-outer-wrap" data-aos="fade-up">
+    <div class="archives-outer-wrap bottom-overlap-card" data-aos="fade-up">
       <TagList tags={[...tags]} />
       <CategoryList categories={[...categories]} />
       <ArchiveList page={page} type="archives" />
@@ -91,16 +92,18 @@ posts.forEach((post) => {
       currentPage={page.currentPage}
       lastPage={page.lastPage}
       url="/archives"
-      variant="solid"
+      variant="glass"
     />
   </section>
 
   <!-- Footer -->
   <div slot="footer" class="footer-bg-wrapper">
-    <BottomBackground />
+    <BottomBackground always />
     <Footer />
   </div>
 </BaseLayout>
+
+<PostWrapTransparencyScript />
 
 <style>
   /* Keep main content above Bottom Banner layer */

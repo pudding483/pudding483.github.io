@@ -25,7 +25,7 @@ export default {
   home: "首頁",
   about: "關於",
   friends: "友圈",
-  archives: "歸檔",
+  archives: "彙整",
 
   sidebar: {
     post: "文章",

@@ -67,7 +67,7 @@
 │   │   ├── 404.astro          # 找不到頁面
 │   │   ├── about.astro        # 關於頁面
 │   │   ├── friends.astro      # 友圈頁面
-│   │   ├── archives/          # 歸檔頁面
+│   │   ├── archives/          # 彙整頁面
 │   │   ├── blog/              # 文章頁面
 │   │   ├── categories/        # 分類頁面
 │   │   ├── en/                # 英文版（施工中）
