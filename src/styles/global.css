@@ -23,6 +23,11 @@
   --sao-active: #f0a21c;
   --sao-active-text: #2b1a00;
   --sao-crystal: #2f9e44;
+  --sao-elucidator: #23272e;
+  --sao-elucidator-edge: #7b8794;
+  --sao-repulser: #a5ece3;
+  --sao-repulser-edge: #1f8f88;
+  --sao-repulser-grip: #1d4a4c;
   --sao-shadow: 0 2px 8px rgba(30, 40, 50, 0.22);
   --purple-1: #9b59b6;
   --purple-2: #af7ac5;
@@ -79,6 +84,11 @@
   --sao-plate: #dfe3e7;
   --sao-plate-text: #3f474f;
   --sao-crystal: #69db7c;
+  --sao-elucidator: #14171b;
+  --sao-elucidator-edge: #b4bec8;
+  --sao-repulser: #8fe3da;
+  --sao-repulser-edge: #d8fffa;
+  --sao-repulser-grip: #17383b;
   --sao-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 
   --color-archive-year: #999;

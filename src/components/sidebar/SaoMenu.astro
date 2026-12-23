@@ -80,7 +80,7 @@ const subItems: Record<string, SubItem[]> = {
   })),
 };
 
-// 目前頁面屬於哪個選項：分類頁和標籤頁算歸檔，其餘（文章、分頁）算首頁
+// 目前頁面屬於哪個選項：分類頁和標籤頁算彙整，其餘（文章、分頁）算首頁
 const path = Astro.url.pathname.slice(BASE_URL.length) || "/";
 const matchedIndex = MENU.findIndex(
   ({ name, url }) =>

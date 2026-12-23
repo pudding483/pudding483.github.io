@@ -1,5 +1,8 @@
 <script>
   // 用來計算 BottomBanner 會超出幾個 PostWrap
+  // 首頁文章卡片、其他頁面標記的內容卡片，以及留言區
+  const CARD_SELECTOR = ".post-wrap, .bottom-overlap-card, #comments";
+
   let rafId = 0;
   let bgResizeObserver: ResizeObserver | null = null;
 
@@ -9,7 +12,7 @@
   const updatePostWrapTransparency = () => {
     const bottomBg =
       document.querySelector<HTMLElement>(".bottom-bg-container");
-    const wraps = Array.from(document.querySelectorAll<HTMLElement>(".post-wrap"));
+    const wraps = Array.from(document.querySelectorAll<HTMLElement>(CARD_SELECTOR));
 
     if (!wraps.length) return;
 
@@ -79,6 +82,8 @@
 
     bgResizeObserver = new ResizeObserver(() => scheduleUpdate());
     bgResizeObserver.observe(bottomBg);
+    // 留言載入後會把頁面撐高，卡片和底部圖的距離也跟著變
+    bgResizeObserver.observe(document.body);
   };
 
   const initPostWrapTransparency = () => {
@@ -89,5 +94,15 @@
   window.addEventListener("load", initPostWrapTransparency);
   window.addEventListener("resize", scheduleUpdate, { passive: true });
   document.addEventListener("astro:page-load", initPostWrapTransparency);
+  // 進場動畫會位移卡片，結束後要用最終位置重算
+  document.addEventListener("transitionend", (event) => {
+    if (
+      event.propertyName === "transform" &&
+      event.target instanceof HTMLElement &&
+      event.target.hasAttribute("data-aos")
+    ) {
+      scheduleUpdate();
+    }
+  });
   document.addEventListener("astro:after-swap", initPostWrapTransparency);
 </script>
