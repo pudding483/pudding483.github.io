@@ -1,14 +1,15 @@
+// 文章沒設 cover 時，從這裡隨機挑封面
 export default [
-  // "/images/SAO_2014.webp",
-  "/images/Re0-765x372.webp",
-  "/images/NGNL-1048x645.webp",
-  "/images/GuiltyCrown-1440x900.webp",
-  "/images/AccelWorld-1280x928.webp",
-
-  // "/images/SteinsGate_765x372.webp",
-  // "/images/DarlingInTheFranxx_765x372.webp",
-  // "/images/FateStayNight_765x372.webp",
-  // "/images/TenseiShitaraSlime_765x372.webp",
-  // "/images/KaguyaSama_765x372.webp",
-  // "/images/SpyFamily_765x372.webp",
+  "/images/covers/asuna-alo-yuuki-smile.webp",
+  "/images/covers/asuna-school-petals.webp",
+  "/images/covers/asuna-sao-sunset-field.webp",
+  "/images/covers/sinon-ggo-ruined-city.webp",
+  "/images/covers/sinon-uw-solus-blue.webp",
+  "/images/covers/sinon-shino-sunset.webp",
+  "/images/covers/leafa-alo-cabin-tea.webp",
+  "/images/covers/leafa-uw-war-group.webp",
+  "/images/covers/suguha-yukata-fireworks.webp",
+  "/images/covers/yuna-os-asuna-space.webp",
+  "/images/covers/administrator-uw-cardinal.webp",
+  "/images/covers/sortiliena-uw-bouquet.webp",
 ];

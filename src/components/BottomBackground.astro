@@ -7,15 +7,19 @@ import { urlFor } from "../utils/urlFor";
 type Props = {
   // 內容少的頁面也要顯示底部圖（手機除外）
   always?: boolean;
+  // 對應 config 的 bottom_banner.pages，沒設定就用預設圖
+  page?: string;
 };
 
-const { always = false } = Astro.props;
+const { always = false, page } = Astro.props;
+const banner = (page && BOTTOM_BANNER.pages?.[page]) || BOTTOM_BANNER;
 ---
 
 <div class="bottom-bg-container" data-always={always ? "" : undefined}>
   <img
     class="bottom-bg-img"
-    src={urlFor(BOTTOM_BANNER.src)}
+    src={urlFor(banner.src)}
+    style={banner.position && `object-position: ${banner.position}`}
     alt="Footer Background"
     loading="lazy"
   />
