@@ -1,0 +1,184 @@
+---
+title: "pico CTF 2026 WEB : No FA"
+# author: "483"
+description: "2026 pico CTF"
+pubDate: "Mar 10 2026"
+categories: ["CTF-WEB"]
+tags: ["CTF-Writeups", "picoCTF-2026"]
+
+excerpt: |
+  關於 2026 pico CTF web 題目 No FA 的解題思路
+  利用 flask 底層對於 session 的邏輯只防篡改不防偷看，直接讀出敏感資訊
+---
+
+import AlertBlockquote from "@/components/mdx/AlertBlockquote.astro"; // 用 @/ 代表 src/
+import Color from "@/components/mdx/Color.astro";
+import Details from "@/components/mdx/Details.astro";
+
+# pico CTF 2026 WEB : No FA
+
+## <Color c="red-0">題目</Color>
+
+![image](@assets/blog-images/2026/pico/no-fa/question.png)
+
+## <Color c="red-0">解題過程</Color>
+
+1. 打開 instance 後，會在連結中拿到 `app.py` 以及 `users.db` ，網頁看起來只有一個登入按鈕，直接進
+   code audit ，在 `/` 的 route 就能找到關於 flag 的訊息，必須讓 session 中 username 欄位是
+   admin ，才能拿到真正的 flag
+
+   ```py
+   @app.route("/")
+   def home():
+       if 'username' not in session or session['logged'] == 'false':
+           flash('Please login to access this page', 'red')
+           return redirect(url_for('login'))
+
+       flag = "No flag for you!!"
+       if session.get('username') == 'admin':
+           flag = os.getenv('FLAG')
+
+       return render_template("index.html", flag=flag)
+   ```
+
+   ![image full](@assets/blog-images/2026/pico/no-fa/instance-like.png)
+
+&emsp;
+
+2. 緊接著繼續看 code ，在 `login` 的 api ，可以看到關於 login 之後的行為，有設置 2FA 才會導航到 2FA
+   的 api ，沒有就直接顯示成功。到這裡就能夠先看一下題目給的 `users.db` ，因為 `.db` 通常是 sqlite
+   ，所以直接用 [sqliteviewer](https://sqliteviewer.app/) 嘗試打開檔案，成功看到裡面的使用者資訊
+
+   ```py
+   @app.route('/login', methods=['GET', 'POST'])
+   def login():
+       if request.method == 'POST':
+           username = request.form['username']
+           password = request.form['password']
+           user = db.get_user_by_username(username)
+           if user and hashlib.sha256(password.encode()).hexdigest() == user['password']:
+               if user['two_fa']:
+                   # Generate OTP
+                   otp = str(random.randint(1000, 9999))
+                   session['otp_secret'] = otp
+                   session['otp_timestamp'] = time.time()
+                   session['username'] = username
+                   session['logged'] = 'false'
+                   # send OTP to mail ---
+                   return redirect(url_for('two_fa'))
+               else:
+                   session['username'] = username
+                   session['logged'] = 'true'
+                   flash('Login successful!', 'green')
+                   return redirect(url_for('home'))
+           else:
+               flash('Invalid username or password', 'red')
+       return render_template('login.html')
+   ```
+
+   ![image full](@assets/blog-images/2026/pico/no-fa/open-user-db.png)
+
+&emsp;
+
+3. 鼠標 hover 到 id 5 上面，就會跳出一個紫色的箭頭，點擊後應該就能顯示 admin 的帳號資料了，當然
+   step2 就已經看到 admin 的 2FA 設定是 true ，這裡點開是為了複製密碼，前面 login 的邏輯有寫
+   password 比較對象是經過 hash 的，反推代表現在拿到的 password 是經過 hash 的值，所以這裡使用
+   [CrackStation](https://crackstation.net/) 直接拿到原密碼 (方法是 sha256 證明沒錯)
+
+   ![image full](@assets/blog-images/2026/pico/no-fa/look-into-account.png)
+
+   ```py
+   @app.route('/login', methods=['GET', 'POST'])
+   def login():
+       if request.method == 'POST':
+           ...
+           if user and hashlib.sha256(password.encode()).hexdigest() == user['password']:
+               ...
+   ```
+
+   ![image full](@assets/blog-images/2026/pico/no-fa/crack-hash.png)
+
+&emsp;
+
+4. 關鍵點來了，因為 admin 有設置 2FA ，所以如果想讓 username = admin 就必須觀察 2FA 的 api
+   怎麼實作。在 2FA 的 api 當中，需要的訊息基本上在 login 時就有了，除了 `session['otp_secret']`
+   這一欄， OTP 驗證會發送 1000 ~ 9999 的隨機 4 位數字，再看到 `(time.time() - timestamp) < 120`
+   的時間限制，阻擋了直接爆破出 OTP 驗證碼的可能性
+
+   ```py
+   if user and hashlib.sha256(password.encode()).hexdigest() == user['password']:
+       if user['two_fa']:
+           # Generate OTP
+           otp = str(random.randint(1000, 9999))
+           session['otp_secret'] = otp
+           session['otp_timestamp'] = time.time()
+           session['username'] = username
+           session['logged'] = 'false'
+           # send OTP to mail ---
+           return redirect(url_for('two_fa'))
+   ```
+
+   ```py
+   @app.route('/two_fa', methods=['GET', 'POST'])
+   def two_fa():
+       if request.method == 'POST':
+           otp = request.form['otp']
+           stored_otp = session['otp_secret']
+           timestamp = session.get('otp_timestamp')
+           if stored_otp and otp == stored_otp and (time.time() - timestamp) < 120:
+               session['logged'] = 'true'
+               flash('Login successful!', 'green')
+               return redirect(url_for('home'))
+           else:
+               flash('Invalid OTP or OTP expired', 'red')
+               return render_template('2fa.html')
+       else:
+           return render_template('2fa.html')
+   ```
+
+&emsp;
+
+5. 但是， flask 的 session 是 [Client Side Session](https://ithelp.ithome.com.tw/articles/10268180?sc=iThomeR)
+   ，這代表我們應該能夠在登入 admin 後，直接從 browser 上 cookie 的值把 session 拿出來。但是當我把
+   session 拿到 cyberchef 做 base64 decode 就發現變成亂碼
+
+   ![image full](@assets/blog-images/2026/pico/no-fa/get-session.png)
+   ![image full](@assets/blog-images/2026/pico/no-fa/bad-decode.png)
+
+&emsp;
+
+6. 仔細查看拿到的 session ，發現是以 `.` 開頭，這通常發生在 session 字串過長(經過 zlib 壓縮)，嘗試使用
+   python script 去解壓縮，就能成功的拿到 OTP 驗證碼
+
+   ```py
+   import base64
+   import zlib
+
+   #  session 字串
+   session_str = ".eJw ..."
+
+   # 1. 取出第一個點和第二個點之間的 Payload
+   payload = session_str.split('.')[1]
+
+   # 2. Flask 的 Base64 會省略結尾的 '='
+   padding = '=' * (4 - len(payload) % 4)
+   padded_payload = payload + padding
+
+   # 3. Base64 解碼 (使用 urlsafe)
+   compressed_data = base64.urlsafe_b64decode(padded_payload)
+
+   # 4. zlib 解壓縮
+   json_data = zlib.decompress(compressed_data)
+
+   print(json_data.decode('utf-8'))
+   ```
+
+   [相關文章](https://www.anquanke.com/post/id/163975%EF%BC%8C%E4%B9%8B%E5%89%8DHCTF%E5%B7%B2%E8%B8%A9%E5%9D%91)
+
+   ![image full](@assets/blog-images/2026/pico/no-fa/get-otp.png)
+
+7. 最後使用驗證碼登入，就能拿到 flag
+
+![image](@assets/blog-images/2026/pico/no-fa/flag.png)
+
+- **flag🚩 : `picoCTF{n0_r4t3_n0_4uth_9617ed73}`**
