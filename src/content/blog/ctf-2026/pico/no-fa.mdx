@@ -17,11 +17,11 @@ import Details from "@/components/mdx/Details.astro";
 
 # pico CTF 2026 WEB : No FA
 
-## <Color c="red-0">題目</Color>
+## <Color c="theme-2">題目</Color>
 
 ![image](@assets/blog-images/2026/pico/no-fa/question.png)
 
-## <Color c="red-0">解題過程</Color>
+## <Color c="theme-2">解題過程</Color>
 
 1. 打開 instance 後，會在連結中拿到 `app.py` 以及 `users.db` ，網頁看起來只有一個登入按鈕，直接進
    code audit ，在 `/` 的 route 就能找到關於 flag 的訊息，必須讓 session 中 username 欄位是
@@ -173,7 +173,7 @@ import Details from "@/components/mdx/Details.astro";
    print(json_data.decode('utf-8'))
    ```
 
-   [相關文章](https://www.anquanke.com/post/id/163975%EF%BC%8C%E4%B9%8B%E5%89%8DHCTF%E5%B7%B2%E8%B8%A9%E5%9D%91)
+   [相關文章](https://www.anquanke.com/post/id/163975)
 
    ![image full](@assets/blog-images/2026/pico/no-fa/get-otp.png)
 
