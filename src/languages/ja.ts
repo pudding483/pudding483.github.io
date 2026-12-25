@@ -93,6 +93,21 @@ export default {
     },
   },
 
+  player: {
+    title: "ミュージックプレーヤー",
+    play: "再生",
+    pause: "一時停止",
+    previous: "前の曲",
+    next: "次の曲",
+    progress: "再生位置",
+    volume: "音量",
+    album: "作品を選ぶ",
+    dock: "ミュージックミニウィンドウ",
+    close: "閉じて音楽を一時停止",
+    youtube_notice: "再生を押すまで YouTube には接続しません",
+    error: "現在再生できません。後でもう一度お試しください",
+  },
+
   sponsor: {
     title: "スポンサー",
     tip: "コーヒーを買ってください",

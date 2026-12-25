@@ -103,6 +103,8 @@ const { isPost = false, headings = [], toc = true } = Astro.props;
     flex: 1;
     min-height: 0;
     display: flex;
+    flex-direction: column;
+    gap: 16px; // 播放器和選單是兩張分開的卡片
 
     :global(.aos-animate) {
       transition-property: initial !important;
@@ -160,5 +162,10 @@ const { isPost = false, headings = [], toc = true } = Astro.props;
       position: sticky;
       top: 72px; // 往上捲時上方選單會出現，留空間避免蓋到頭像
     }
+  }
+
+  // 左下角有小視窗時，側欄縮短、改在卡片內捲動，避免被蓋住
+  :global(#sidebar:has([data-docked="bottom"])) .sidebar-wrapper-container.sticky {
+    max-height: var(--dock-cards-height); // 由 updateDockPlace 依捲動位置計算
   }
 </style>

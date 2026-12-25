@@ -90,6 +90,21 @@ export default {
     },
   },
 
+  player: {
+    title: "音乐播放器",
+    play: "播放",
+    pause: "暂停",
+    previous: "上一首",
+    next: "下一首",
+    progress: "播放进度",
+    volume: "音量",
+    album: "选择作品",
+    dock: "音乐小窗",
+    close: "关闭并暂停音乐",
+    youtube_notice: "按下播放后才会连接到 YouTube",
+    error: "目前无法播放，请稍后再试",
+  },
+
   sponsor: {
     title: "赞助",
     tip: "请作者喝杯咖啡吧",

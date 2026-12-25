@@ -1,0 +1,604 @@
+---
+// 側欄最上方的音樂播放器卡片，播放邏輯在 src/utils/player/，曲目在 src/playlist.ts
+import { Icon } from "astro-icon/components";
+
+import { PLAYER } from "../../utils/config";
+import { __ } from "../../utils/i18n";
+
+type Props = {
+  aos?: string;
+};
+
+const { aos } = Astro.props;
+
+const firstTrack = PLAYER.albums[0].tracks[0];
+---
+
+<section
+  class="music-player"
+  aria-label={__("player.title")}
+  data-aos={aos}
+  data-music-player
+  data-open="false"
+  data-docked="none"
+  data-status="idle"
+  data-source={firstTrack.youtube ? "youtube" : "audio"}
+  data-loop={String(PLAYER.loop)}
+  data-initial-volume={PLAYER.volume}
+  data-idle-label={__("player.title")}
+  data-play-label={__("player.play")}
+  data-pause-label={__("player.pause")}
+>
+  <button type="button" class="music-toggle" data-toggle aria-expanded="false">
+    <span class="music-orb"><Icon name="fa6-solid:music" /></span>
+    <span class="music-header">
+      <span class="music-header-title" data-header-title>
+        {__("player.title")}
+      </span>
+      <span class="music-header-subtitle" data-header-subtitle></span>
+    </span>
+    <Icon name="fa6-solid:chevron-down" class="music-chevron" />
+  </button>
+
+  {/* 收合時的控制列，展開後由面板裡的按鈕取代 */}
+  <div class="music-quick">
+    <div class="music-quick-inner">
+      <button type="button" aria-label={__("player.previous")} data-prev>
+        <Icon name="fa6-solid:backward-step" />
+      </button>
+      <button
+        type="button"
+        class="music-play"
+        aria-label={__("player.play")}
+        data-play
+      >
+        <Icon name="fa6-solid:play" class="icon-play" />
+        <Icon name="fa6-solid:pause" class="icon-pause" />
+      </button>
+      <button type="button" aria-label={__("player.next")} data-next>
+        <Icon name="fa6-solid:forward-step" />
+      </button>
+    </div>
+  </div>
+
+  <div class="music-body">
+    <div class="music-body-inner">
+      <div class="music-screen">
+        <button type="button" class="music-placeholder" data-placeholder>
+          <Icon name="fa6-solid:circle-play" />
+          <span>{__("player.youtube_notice")}</span>
+        </button>
+        <div class="music-stage-slot" data-stage-slot></div>
+      </div>
+
+      <div class="music-info">
+        <div class="music-info-row" data-info>
+          <span class="music-title" data-title>{firstTrack.title}</span>
+          <span class="music-tag" data-title-tag></span>
+          <span class="music-artist" data-artist>{firstTrack.artist}</span>
+        </div>
+        <div class="music-error" role="status">
+          <span>{__("player.error")}</span>
+        </div>
+      </div>
+
+      <div class="music-progress">
+        <span data-time>0:00</span>
+        <input
+          type="range"
+          min="0"
+          max="1"
+          value="0"
+          step="1"
+          disabled
+          aria-label={__("player.progress")}
+          data-seek
+        />
+        <span data-duration>0:00</span>
+      </div>
+
+      <div class="music-controls">
+        <button type="button" aria-label={__("player.previous")} data-prev>
+          <Icon name="fa6-solid:backward-step" />
+        </button>
+        <button
+          type="button"
+          class="music-play"
+          aria-label={__("player.play")}
+          data-play
+        >
+          <Icon name="fa6-solid:play" class="icon-play" />
+          <Icon name="fa6-solid:pause" class="icon-pause" />
+        </button>
+        <button type="button" aria-label={__("player.next")} data-next>
+          <Icon name="fa6-solid:forward-step" />
+        </button>
+        <label class="music-volume">
+          <Icon name="fa6-solid:volume-low" />
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={PLAYER.volume}
+            aria-label={__("player.volume")}
+            data-volume
+          />
+        </label>
+      </div>
+
+      <label class="music-album">
+        <select aria-label={__("player.album")} data-album>
+          {
+            PLAYER.albums.map((album, index) => (
+              <option value={index}>{album.name}</option>
+            ))
+          }
+        </select>
+        <Icon name="fa6-solid:chevron-down" />
+      </label>
+
+      {/* 清單由 controller.ts 依選到的作品填入，避免每頁都輸出所有曲目 */}
+      <ol class="music-list" data-list></ol>
+      <template data-track-template>
+        <li>
+          <button type="button" class="music-plate" data-track>
+            <Icon name="fa6-solid:music" />
+            <span class="music-name"></span>
+            <span class="music-tag"></span>
+            <small></small>
+          </button>
+        </li>
+      </template>
+    </div>
+  </div>
+</section>
+
+<style lang="stylus">
+  .music-player {
+    --music-open-duration: 0.6s; /* 面板展開、收合的時間，越大越慢 */
+    --music-hover-duration: 0.35s; /* 變成橘色的時間 */
+
+    flex-shrink: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--color-wrap);
+
+    :global([data-theme="dark"]) & {
+      box-shadow: var(--shadow-card);
+    }
+
+    /* 手機選單是一整片的底，用一段底色隔開 */
+    :global(#mobile-nav) & {
+      border-radius: 0;
+      border-bottom: 10px solid var(--color-background);
+      box-shadow: none;
+    }
+
+    button {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--sao-active);
+      outline-offset: 2px;
+    }
+
+    input[type="range"] {
+      min-width: 0;
+      margin: 0;
+      accent-color: var(--sao-orb-active);
+      cursor: pointer;
+    }
+
+    input:disabled {
+      cursor: default;
+    }
+  }
+
+  .music-player .music-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    color: var(--color-default);
+    font-size: 15px;
+    font-weight: bold;
+    text-align: left;
+
+    &:hover {
+      color: var(--color-link);
+    }
+  }
+
+  .music-orb,
+  .music-player .music-quick button,
+  .music-player .music-controls button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--sao-orb);
+    color: var(--sao-orb-icon);
+    box-shadow: var(--sao-shadow);
+    font-size: 14px;
+    transition-property: background, color;
+    transition-duration: var(--music-hover-duration);
+  }
+
+  .music-toggle:hover .music-orb,
+  [data-open="true"] .music-orb,
+  .music-player .music-quick button:hover,
+  .music-player .music-controls button:hover,
+  .music-player .music-quick .music-play,
+  .music-player .music-controls .music-play {
+    background: var(--sao-orb-active);
+    color: #fff;
+  }
+
+  /* 兩行加起來和圓鈕差不多高，開始播放時卡片才不會跳動 */
+  .music-header {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .music-header-title,
+  .music-header-subtitle {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .music-header-subtitle {
+    font-size: 12px;
+    font-weight: normal;
+  }
+
+  .music-chevron {
+    flex: none;
+    font-size: 11px;
+    transition: transform var(--music-open-duration);
+  }
+
+  [data-open="true"] .music-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* 看不見的那一半用 visibility 隱藏，鍵盤才不會移到裡面的按鈕上 */
+  .music-body,
+  .music-quick {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows var(--music-open-duration) cubic-bezier(0.22, 0.8, 0.3, 1), visibility var(--music-open-duration);
+  }
+
+  [data-open="true"] .music-body,
+  [data-open="false"] .music-quick {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .music-body-inner,
+  .music-quick-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .music-quick-inner {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+
+    /* 用 margin 留間距和陰影的空間，收合到 0 時才不會殘留高度 */
+    button {
+      margin: 12px 0 4px;
+    }
+  }
+
+  /* YouTube 規定嵌入畫面至少要 200x200 */
+  .music-screen {
+    position: relative;
+    height: 200px;
+    margin-top: 12px;
+    border-radius: 3px;
+    border-bottom: 2px solid var(--sao-active);
+    background: #14171b;
+    overflow: hidden;
+  }
+
+  [data-source="audio"] .music-screen {
+    display: none;
+  }
+
+  .music-player .music-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 0 16px;
+    color: #c9d1d9;
+    font-size: 13px;
+    line-height: 1.5;
+
+    svg {
+      font-size: 40px;
+      color: var(--sao-active);
+    }
+  }
+
+  .music-player:not([data-status="idle"]):not([data-status="error"]) .music-placeholder {
+    display: none;
+  }
+
+  .music-stage-slot :global(.music-stage),
+  .music-stage-slot :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 200px;
+  }
+
+  .music-stage-slot :global(.music-stage:empty) {
+    display: none;
+  }
+
+  .music-info {
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  /* 空間不夠時只縮短歌名，標記和作者要完整 */
+  .music-info-row {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+
+  .music-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-link);
+    font-size: 15px;
+    font-weight: bold;
+  }
+
+  .music-tag {
+    flex: none;
+    font-size: 12px;
+    white-space: nowrap;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .music-artist {
+    flex: none;
+    margin-left: auto;
+    padding-left: 5px;
+    font-size: 13px;
+    white-space: nowrap;
+
+    /* 手機選單較窄，作者太多時留一點空間給歌名 */
+    :global(#mobile-nav) & {
+      max-width: 50%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .music-error {
+    font-size: 13px;
+    color: var(--red-0);
+
+    span {
+      display: none;
+    }
+  }
+
+  [data-status="error"] .music-error span {
+    display: inline;
+  }
+
+  .music-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+
+    input {
+      flex: 1;
+    }
+  }
+
+  .music-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    /* 留出按鈕陰影的空間，避免被外層裁掉 */
+    padding: 8px 2px 10px;
+  }
+
+  .icon-pause,
+  [data-status="playing"] .icon-play,
+  [data-status="loading"] .icon-play {
+    display: none;
+  }
+
+  [data-status="playing"] .icon-pause,
+  [data-status="loading"] .icon-pause {
+    display: block;
+  }
+
+  [data-status="loading"] .icon-pause {
+    animation: music-loading 1.2s ease-in-out infinite;
+  }
+
+  .music-volume {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    margin-left: 6px;
+    font-size: 13px;
+
+    svg {
+      flex: none;
+    }
+
+    input {
+      flex: 1;
+    }
+  }
+
+  .music-album {
+    position: relative;
+    display: block;
+    margin-bottom: 6px;
+
+    select {
+      appearance: none;
+      width: 100%;
+      height: 32px;
+      padding: 0 26px 0 2px;
+      border: 0;
+      border-bottom: 2px solid var(--sao-active);
+      border-radius: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    /* 展開的選單由瀏覽器繪製，要指定底色才會跟著深色模式 */
+    option {
+      background: var(--color-wrap);
+      color: var(--sao-plate-text);
+
+      :global([data-theme="dark"]) & {
+        color: #e3e7eb;
+      }
+    }
+
+    svg {
+      position: absolute;
+      right: 6px;
+      top: 10px;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+    }
+  }
+
+  /* 最多顯示四首的高度，更多就在清單內捲動 */
+  .music-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 140px;
+    overflow-y: auto;
+    list-style: none;
+
+    li {
+      flex: none;
+    }
+  }
+
+  .music-player .music-plate {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 0 10px;
+    border-radius: 3px;
+    background: var(--sao-plate);
+    color: var(--sao-plate-text);
+    font-size: 14px;
+    line-height: 32px;
+    text-align: left;
+    transition-property: background, color;
+    transition-duration: var(--music-hover-duration);
+
+    svg {
+      flex: none;
+      width: 14px;
+    }
+
+    .music-tag {
+      margin-left: -4px;
+    }
+
+    .music-name,
+    small {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* 英文意思只用歌名剩下的空間，不夠時縮短的是英文 */
+    small {
+      flex: 1 1 0;
+      text-align: right;
+      font-size: 12px;
+    }
+
+    small:empty {
+      display: none;
+    }
+
+    &:hover,
+    &:focus-visible,
+    &[aria-current="true"] {
+      background: var(--sao-active);
+      color: var(--sao-active-text);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  @keyframes music-loading {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .music-player,
+    .music-player * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  import { initMusicPlayer } from "../../utils/player/controller";
+
+  initMusicPlayer();
+</script>
