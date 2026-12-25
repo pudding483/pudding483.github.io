@@ -42,7 +42,7 @@ const parsedContent = (
           />
           <div class="post-categories-cover">
             <img
-              src={urlFor(item.cover || randomCover() || BANNER)}
+              src={urlFor(item.cover || randomCover(Astro.request) || BANNER)}
               alt={c.name}
               loading="lazy"
             />

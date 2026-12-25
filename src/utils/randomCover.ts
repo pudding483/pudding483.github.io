@@ -1,7 +1,13 @@
 import covers from "../covers";
 
-let shuffledCovers: string[] = [];
-let currentIndex = 0;
+interface Deck {
+  cards: string[];
+  index: number;
+}
+
+// 以每次頁面渲染的 Request 當 key：同一頁的元件共用一副牌，換頁或重新整理就換新的一副
+// 用 WeakMap 是為了讓頁面渲染完後，牌組能跟著 Request 一起被回收
+const decks = new WeakMap<Request, Deck>();
 
 // Fisher-Yates 洗牌算法
 function shuffleArray(array: string[]) {
@@ -13,18 +19,17 @@ function shuffleArray(array: string[]) {
   return shuffled;
 }
 
-export default () => {
+// 呼叫時傳入 Astro.request，同一頁抽到的封面不會重複（除非一頁要的張數超過封面總數）
+export default (request: Request) => {
   if (!covers || covers.length === 0) {
     return null;
   }
 
-  if (shuffledCovers.length === 0 || currentIndex >= shuffledCovers.length) {
-    shuffledCovers = shuffleArray(covers);
-    currentIndex = 0;
+  let deck = decks.get(request);
+  if (!deck || deck.index >= deck.cards.length) {
+    deck = { cards: shuffleArray(covers), index: 0 };
+    decks.set(request, deck);
   }
 
-  const cover = shuffledCovers[currentIndex];
-  currentIndex++;
-
-  return cover;
+  return deck.cards[deck.index++];
 };

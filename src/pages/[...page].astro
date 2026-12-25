@@ -88,7 +88,7 @@ const { page } = Astro.props;
               {/* urlFor 定義在 utils ，保持模板 .astro 的乾淨 */}
               <img
                 loading="lazy"
-                src={urlFor(post.data.cover || randomCover() || BANNER)}
+                src={urlFor(post.data.cover || randomCover(Astro.request) || BANNER)}
                 alt={post.data.title}
               />
             </div>
