@@ -92,6 +92,21 @@ export default {
     },
   },
 
+  player: {
+    title: "Music player",
+    play: "Play",
+    pause: "Pause",
+    previous: "Previous track",
+    next: "Next track",
+    progress: "Progress",
+    volume: "Volume",
+    album: "Choose a series",
+    dock: "Mini music window",
+    close: "Close and pause the music",
+    youtube_notice: "YouTube loads only after you press play",
+    error: "Playback is unavailable, please try again later",
+  },
+
   sponsor: {
     title: "Sponsor",
     tip: "Buy me a coffee",

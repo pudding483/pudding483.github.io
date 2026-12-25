@@ -201,6 +201,13 @@ export interface TriangleBadgeConfig {
   link: string;
 }
 
+export interface PlayerConfig {
+  enable: boolean;
+  volume: number;
+  loop: boolean;
+  albums: PlayerAlbum[];
+}
+
 export interface OutdateConfig {
   enable: boolean;
   daysAgo: number;
@@ -213,9 +220,12 @@ export interface SponsorConfig {
 
 import config from "../config";
 
+import type { PlayerAlbum } from "./player/types";
+
 const typedConfig = config as {
   site: SiteConfig;
   sidebar: SidebarConfig;
+  player: PlayerConfig;
   widgets: string[];
   menu: MenuConfig[];
   banner: string;
@@ -248,6 +258,11 @@ const typedConfig = config as {
 
 export const SITE = typedConfig.site;
 export const SIDEBAR = typedConfig.sidebar;
+export const PLAYER = {
+  ...typedConfig.player,
+  // 歌全部刪掉的作品直接略過
+  albums: typedConfig.player.albums.filter(({ tracks }) => tracks.length > 0),
+};
 export const WIDGETS = typedConfig.widgets;
 export const MENU = typedConfig.menu;
 export const BANNER = typedConfig.banner;

@@ -1,0 +1,145 @@
+---
+// 電腦版：播放中收合面板時，影片會移到這個小視窗。
+// 頁面頂端時在左上角，往下捲就滑到左下角，位置由 controller.ts 的 updateDockPlace 決定
+import { PLAYER } from "../../utils/config";
+import { __ } from "../../utils/i18n";
+import { urlFor } from "../../utils/urlFor";
+
+// 側欄和手機選單各有一份面板，曲目放在這裡，每頁只需要輸出一次
+const albums = PLAYER.albums.map((album) => ({
+  ...album,
+  tracks: album.tracks.map((track) => ({
+    ...track,
+    ...(track.src && { src: urlFor(track.src) }),
+  })),
+}));
+---
+
+{/* 由 controller.ts 複製一份放到 body 外面，換頁時才不會被一起換掉 */}
+<template data-music-dock-template data-albums={JSON.stringify(albums)}>
+  <aside class="music-dock" aria-label={__("player.dock")} hidden>
+    <div class="music-dock-bar">
+      <span class="music-dock-title" data-dock-title></span>
+      <button type="button" aria-label={__("player.close")} data-dock-close>
+        {
+          /* 不用 astro-icon：它的圖形定義放在頁面裡，換頁後可能會消失 */
+        }
+        <svg viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M2 2 10 10M10 2 2 10"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="music-dock-screen" data-dock-slot></div>
+  </aside>
+</template>
+
+<style lang="stylus">
+  .music-dock {
+    --music-dock-duration: 0.5s; /* 小視窗出現的時間，越大越慢 */
+    --music-dock-slide: 0.5s; /* 在左上角和左下角之間滑動的時間 */
+
+    position: fixed;
+    left: 16px;
+    top: 72px; /* 在上方選單下面 */
+    z-index: 150; /* 蓋過內文，但在上方選單、載入畫面和搜尋視窗之下 */
+    width: 200px;
+    border-radius: 6px;
+    background: var(--sao-plate);
+    color: var(--sao-plate-text);
+    box-shadow: var(--sao-shadow);
+    overflow: hidden;
+    animation: music-dock-in var(--music-dock-duration) cubic-bezier(0.22, 0.8, 0.3, 1);
+    transition: translate var(--music-dock-slide) cubic-bezier(0.22, 0.8, 0.3, 1);
+
+    /* 滑到離視窗底部 16px 的位置：扣掉 top 72、自己的高度 230 和間隔 16 */
+    &[data-place="bottom"] {
+      translate: 0 calc(100vh - 318px);
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .music-dock-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 4px 0 10px;
+    border-bottom: 2px solid var(--sao-active);
+    box-sizing: border-box;
+  }
+
+  .music-dock-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: bold;
+  }
+
+  .music-dock button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transition: background 0.35s, color 0.35s;
+
+    &:hover {
+      background: var(--sao-orb-active);
+      color: #fff;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sao-active);
+      outline-offset: -1px;
+    }
+
+    svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+    }
+  }
+
+  /* YouTube 規定嵌入畫面至少要 200x200，不能再縮小 */
+  .music-dock-screen {
+    height: 200px;
+    background: #14171b;
+
+    :global(.music-stage),
+    :global(iframe) {
+      display: block;
+      width: 100%;
+      height: 200px;
+    }
+  }
+
+  @keyframes music-dock-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .music-dock,
+    .music-dock button {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>

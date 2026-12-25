@@ -1,7 +1,10 @@
 ---
 import { Icon } from "astro-icon/components";
 
+import { PLAYER } from "../../utils/config";
+
 import CommonSidebar from "./CommonSidebar.astro";
+import MusicPlayer from "./MusicPlayer.astro";
 import TocSidebar from "./TocSidebar.astro";
 
 type Props = {
@@ -19,6 +22,9 @@ const { isPost = false, headings = [], toc = true, aos } = Astro.props;
 
 const showToc = isPost && toc && headings.length > 0;
 ---
+
+{/* 播放器是獨立的卡片，文章頁看目錄時也能操作 */}
+{PLAYER.enable && PLAYER.albums.length > 0 && <MusicPlayer aos={aos} />}
 
 <div class="sidebar-wrap" data-aos={aos}>
   {

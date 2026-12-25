@@ -1,3 +1,5 @@
+import { playlist } from "./playlist";
+
 export default {
   site: {
     title: "483's Blog",
@@ -12,6 +14,14 @@ export default {
   sidebar: {
     avatar: "/images/avatar.webp",
     position: "left", // left or right
+  },
+
+  // 側欄最上方的音樂播放器，預設收合，按下播放才會載入音樂
+  player: {
+    enable: true,
+    volume: 50, // 初始音量 0 ~ 100
+    loop: true, // 播完最後一首後從第一首重播
+    albums: playlist, // 歌單在 src/playlist.ts
   },
 
   // widgets: ["recent_posts", "category", "tag", "tagcloud"],
