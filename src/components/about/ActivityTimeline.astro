@@ -1,0 +1,162 @@
+---
+// 關於頁的活動時間軸，資料在 src/activities.ts
+import { getCollection } from "astro:content";
+import { Icon } from "astro-icon/components";
+
+import { activities } from "../../activities";
+import { urlFor } from "../../utils/urlFor";
+
+const titles = new Map(
+  (await getCollection("blog")).map((post) => [post.id, post.data.title]),
+);
+
+const getPost = (id: string) => {
+  const title = titles.get(id);
+  // 直接中斷建置，避免打錯路徑卻發布了失效的連結
+  if (!title) throw new Error(`src/activities.ts：找不到文章「${id}」`);
+  return {
+    // 活動名稱已經寫在上面，只留「比賽 : 題目」的題目名稱
+    label: title.split(" : ").pop()!,
+    title,
+    href: urlFor(`/blog/${id}`),
+  };
+};
+
+const years = activities.map(({ year, items }) => ({
+  year,
+  items: items.map(({ posts = [], ...item }) => ({
+    ...item,
+    posts: posts.filter(Boolean).map(getPost),
+  })),
+}));
+---
+
+{
+  years.map(({ year, items }) => (
+    <section class="activity-year">
+      <h3>{year}</h3>
+      <ul class="activity-list">
+        {items.map(({ name, type, note, posts }) => (
+          <li class="activity">
+            <div class="activity-head">
+              <span class="activity-name">{name}</span>
+              <span class="activity-type">{type}</span>
+              {note && <span class="activity-note">{note}</span>}
+            </div>
+            {posts.length > 0 && (
+              <div class="activity-posts">
+                {posts.map((post) => (
+                  <a href={post.href} title={post.title}>
+                    <Icon name="fa6-solid:file-lines" />
+                    {post.label}
+                  </a>
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))
+}
+
+<style lang="stylus">
+  .activity-year {
+    margin-bottom: 28px;
+
+    h3 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      color: var(--theme-2);
+    }
+  }
+
+  .activity-list {
+    /* 直線和菱形都以這條軸線置中，兩者才會對齊 */
+    --axis: 9px;
+    --indent: 34px;
+    position: relative;
+    margin: 0;
+    padding: 2px 0 2px var(--indent);
+    list-style: none;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--axis);
+      width: 2px;
+      background: var(--theme-3);
+      transform: translateX(-50%);
+    }
+  }
+
+  .activity {
+    --head-height: 28px;
+    position: relative;
+    margin: 0;
+
+    & + & {
+      margin-top: 22px;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: calc(var(--head-height) / 2);
+      left: calc(var(--axis) - var(--indent));
+      width: 10px;
+      height: 10px;
+      background: var(--sao-active);
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+  }
+
+  .activity-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 10px;
+    min-height: var(--head-height);
+    line-height: var(--head-height);
+  }
+
+  .activity-name {
+    font-weight: bold;
+    font-size: 17px;
+  }
+
+  .activity-type {
+    padding: 0 8px;
+    border-radius: 3px;
+    line-height: 22px;
+    font-size: 13px;
+    background: var(--theme-5);
+    color: var(--theme-1);
+  }
+
+  .activity-note {
+    font-size: 14px;
+  }
+
+  .activity-posts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin-top: 4px;
+    line-height: 1.6;
+    font-size: 15px;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    svg {
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+  }
+</style>
