@@ -204,7 +204,7 @@ export interface TriangleBadgeConfig {
 export interface PlayerConfig {
   enable: boolean;
   volume: number;
-  loop: boolean;
+  loop: LoopMode;
   albums: PlayerAlbum[];
 }
 
@@ -220,7 +220,7 @@ export interface SponsorConfig {
 
 import config from "../config";
 
-import type { PlayerAlbum } from "./player/types";
+import type { LoopMode, PlayerAlbum } from "./player/types";
 
 const typedConfig = config as {
   site: SiteConfig;

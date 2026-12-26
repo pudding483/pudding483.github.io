@@ -23,7 +23,8 @@ const firstTrack = PLAYER.albums[0].tracks[0];
   data-docked="none"
   data-status="idle"
   data-source={firstTrack.youtube ? "youtube" : "audio"}
-  data-loop={String(PLAYER.loop)}
+  data-loop={PLAYER.loop}
+  data-shuffle="false"
   data-initial-volume={PLAYER.volume}
   data-idle-label={__("player.title")}
   data-play-label={__("player.play")}
@@ -40,27 +41,7 @@ const firstTrack = PLAYER.albums[0].tracks[0];
     <Icon name="fa6-solid:chevron-down" class="music-chevron" />
   </button>
 
-  {/* 收合時的控制列，展開後由面板裡的按鈕取代 */}
-  <div class="music-quick">
-    <div class="music-quick-inner">
-      <button type="button" aria-label={__("player.previous")} data-prev>
-        <Icon name="fa6-solid:backward-step" />
-      </button>
-      <button
-        type="button"
-        class="music-play"
-        aria-label={__("player.play")}
-        data-play
-      >
-        <Icon name="fa6-solid:play" class="icon-play" />
-        <Icon name="fa6-solid:pause" class="icon-pause" />
-      </button>
-      <button type="button" aria-label={__("player.next")} data-next>
-        <Icon name="fa6-solid:forward-step" />
-      </button>
-    </div>
-  </div>
-
+  {/* 控制列夾在兩段可收合的內容中間，收合和展開時共用同一列 */}
   <div class="music-body">
     <div class="music-body-inner">
       <div class="music-screen">
@@ -96,36 +77,76 @@ const firstTrack = PLAYER.albums[0].tracks[0];
         />
         <span data-duration>0:00</span>
       </div>
+    </div>
+  </div>
 
-      <div class="music-controls">
-        <button type="button" aria-label={__("player.previous")} data-prev>
-          <Icon name="fa6-solid:backward-step" />
-        </button>
-        <button
-          type="button"
-          class="music-play"
-          aria-label={__("player.play")}
-          data-play
-        >
-          <Icon name="fa6-solid:play" class="icon-play" />
-          <Icon name="fa6-solid:pause" class="icon-pause" />
-        </button>
-        <button type="button" aria-label={__("player.next")} data-next>
-          <Icon name="fa6-solid:forward-step" />
-        </button>
-        <label class="music-volume">
-          <Icon name="fa6-solid:volume-low" />
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={PLAYER.volume}
-            aria-label={__("player.volume")}
-            data-volume
-          />
-        </label>
+  <div class="music-controls">
+    <button type="button" aria-label={__("player.previous")} data-prev>
+      <Icon name="fa6-solid:backward-step" />
+    </button>
+    <button
+      type="button"
+      class="music-play"
+      aria-label={__("player.play")}
+      data-play
+    >
+      <Icon name="fa6-solid:play" class="icon-play" />
+      <Icon name="fa6-solid:pause" class="icon-pause" />
+    </button>
+    <button type="button" aria-label={__("player.next")} data-next>
+      <Icon name="fa6-solid:forward-step" />
+    </button>
+    <button
+      type="button"
+      class="music-mode music-shuffle"
+      title={__("player.shuffle")}
+      aria-label={__("player.shuffle")}
+      aria-pressed="false"
+      data-shuffle-toggle
+    >
+      <Icon name="fa6-solid:shuffle" />
+    </button>
+    <button
+      type="button"
+      class="music-mode music-loop"
+      title={__(`player.loop_${PLAYER.loop}`)}
+      aria-label={__(`player.loop_${PLAYER.loop}`)}
+      data-label-off={__("player.loop_off")}
+      data-label-all={__("player.loop_all")}
+      data-label-one={__("player.loop_one")}
+      data-loop-toggle
+    >
+      <Icon name="fa6-solid:repeat" />
+      <span class="music-loop-one" aria-hidden="true">1</span>
+    </button>
+
+    {/* 手機選單較窄，音量條改成按鈕下方的直立式，按鈕只在手機顯示 */}
+    <div class="music-volume" data-volume-box>
+      <Icon name="fa6-solid:volume-low" class="music-volume-icon" />
+      <button
+        type="button"
+        class="music-volume-toggle"
+        aria-label={__("player.volume")}
+        aria-expanded="false"
+        data-volume-toggle
+      >
+        <Icon name="fa6-solid:volume-low" />
+      </button>
+      <div class="music-volume-bar">
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value={PLAYER.volume}
+          aria-label={__("player.volume")}
+          data-volume
+        />
       </div>
+    </div>
+  </div>
 
+  <div class="music-body">
+    <div class="music-body-inner">
       <label class="music-album">
         <select aria-label={__("player.album")} data-album>
           {
@@ -220,7 +241,6 @@ const firstTrack = PLAYER.albums[0].tracks[0];
   }
 
   .music-orb,
-  .music-player .music-quick button,
   .music-player .music-controls button {
     display: grid;
     place-items: center;
@@ -238,9 +258,9 @@ const firstTrack = PLAYER.albums[0].tracks[0];
 
   .music-toggle:hover .music-orb,
   [data-open="true"] .music-orb,
-  .music-player .music-quick button:hover,
-  .music-player .music-controls button:hover,
-  .music-player .music-quick .music-play,
+  .music-player .music-controls button:not(.music-mode):hover,
+  .music-player[data-shuffle="true"] .music-controls .music-shuffle,
+  .music-player:not([data-loop="off"]) .music-controls .music-loop,
   .music-player .music-controls .music-play {
     background: var(--sao-orb-active);
     color: #fff;
@@ -277,35 +297,21 @@ const firstTrack = PLAYER.albums[0].tracks[0];
   }
 
   /* 看不見的那一半用 visibility 隱藏，鍵盤才不會移到裡面的按鈕上 */
-  .music-body,
-  .music-quick {
+  .music-body {
     display: grid;
     grid-template-rows: 0fr;
+    overflow: hidden; /* 裁切要放在外層，放在內層的話動畫途中會露出空隙 */
     visibility: hidden;
     transition: grid-template-rows var(--music-open-duration) cubic-bezier(0.22, 0.8, 0.3, 1), visibility var(--music-open-duration);
   }
 
-  [data-open="true"] .music-body,
-  [data-open="false"] .music-quick {
+  [data-open="true"] .music-body {
     grid-template-rows: 1fr;
     visibility: visible;
   }
 
-  .music-body-inner,
-  .music-quick-inner {
+  .music-body-inner {
     min-height: 0;
-    overflow: hidden;
-  }
-
-  .music-quick-inner {
-    display: flex;
-    justify-content: center;
-    gap: 14px;
-
-    /* 用 margin 留間距和陰影的空間，收合到 0 時才不會殘留高度 */
-    button {
-      margin: 12px 0 4px;
-    }
   }
 
   /* YouTube 規定嵌入畫面至少要 200x200 */
@@ -434,9 +440,59 @@ const firstTrack = PLAYER.albums[0].tracks[0];
   .music-controls {
     display: flex;
     align-items: center;
-    gap: 8px;
-    /* 留出按鈕陰影的空間，避免被外層裁掉 */
-    padding: 8px 2px 10px;
+    gap: 6px;
+    padding: 12px 0 4px;
+
+    :global(#mobile-nav) & {
+      justify-content: space-between;
+    }
+  }
+
+  /* 電腦版縮小次要按鈕，把空間留給音量條；手機維持好按的大小 */
+  .music-player .music-controls button:not(.music-play) {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+
+    :global(#mobile-nav) & {
+      width: 34px;
+      height: 34px;
+      font-size: 14px;
+    }
+  }
+
+  /* 隨機和循環用底色表示開關，hover 只變圖示顏色，剛關掉時才看得出來 */
+  .music-player .music-controls .music-mode {
+    position: relative;
+
+    &:hover {
+      color: var(--sao-orb-active);
+    }
+  }
+
+  .music-player[data-shuffle="true"] .music-controls .music-shuffle:hover,
+  .music-player:not([data-loop="off"]) .music-controls .music-loop:hover {
+    color: #fff;
+  }
+
+  .music-loop-one {
+    display: none;
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 14px;
+    border-radius: 50%;
+    background: var(--sao-orb);
+    color: var(--sao-orb-active);
+    box-shadow: var(--sao-shadow);
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 14px;
+    text-align: center;
+  }
+
+  [data-loop="one"] .music-loop-one {
+    display: block;
   }
 
   .icon-pause,
@@ -460,22 +516,74 @@ const firstTrack = PLAYER.albums[0].tracks[0];
     gap: 6px;
     flex: 1;
     min-width: 0;
-    margin-left: 6px;
+    margin-left: 4px;
     font-size: 13px;
 
-    svg {
+    :global(#mobile-nav) & {
+      position: relative;
       flex: none;
+      margin-left: 0;
     }
+  }
+
+  .music-volume-icon {
+    flex: none;
+
+    :global(#mobile-nav) & {
+      display: none;
+    }
+  }
+
+  .music-player .music-volume .music-volume-toggle {
+    display: none;
+
+    :global(#mobile-nav) & {
+      display: grid;
+    }
+  }
+
+  .music-volume-bar {
+    display: flex;
+    flex: 1;
+    min-width: 0;
 
     input {
       flex: 1;
     }
+
+    /* 往下展開：往上會蓋到影片，YouTube 不允許 */
+    :global(#mobile-nav) & {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 10;
+      justify-content: center;
+      width: 34px;
+      padding: 14px 0;
+      border-radius: 17px;
+      background: var(--sao-plate);
+      box-shadow: var(--sao-shadow);
+    }
+
+    :global(#mobile-nav) & input {
+      flex: none;
+      width: 16px;
+      height: 110px;
+      writing-mode: vertical-lr;
+      direction: rtl; /* 往上是大聲 */
+      touch-action: none; /* 上下拖曳時不要捲動選單 */
+    }
+  }
+
+  :global(#mobile-nav) [data-volume-open="true"] .music-volume-bar {
+    display: flex;
   }
 
   .music-album {
     position: relative;
     display: block;
-    margin-bottom: 6px;
+    margin: 6px 0;
 
     select {
       appearance: none;

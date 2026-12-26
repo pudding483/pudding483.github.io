@@ -20,7 +20,7 @@ export default {
   player: {
     enable: true,
     volume: 50, // 初始音量 0 ~ 100
-    loop: true, // 播完最後一首後從第一首重播
+    loop: "off", // 循環按鈕的初始狀態："off" 播完歌單就停、"all" 整個歌單、"one" 單曲
     albums: playlist, // 歌單在 src/playlist.ts
   },
 
