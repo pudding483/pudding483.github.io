@@ -1,0 +1,91 @@
+---
+// 關於頁的站長狀態欄，樣式和側欄的玩家資訊一致
+import { SITE, SIDEBAR } from "../../utils/config";
+import { urlFor } from "../../utils/urlFor";
+
+const status = [
+  { label: "名字", value: "沈柏安" },
+  { label: "CTF ID", value: "pudding483" },
+  { label: "興趣", value: "打 CTF、象棋" },
+];
+---
+
+<div class="owner">
+  <img
+    class="owner-avatar"
+    loading="lazy"
+    src={urlFor(SIDEBAR.avatar)}
+    alt={SITE.author}
+  />
+  <dl class="owner-status">
+    {
+      status.map(({ label, value }) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</div>
+
+<style lang="stylus">
+  .owner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+
+    @media screen and (max-width: 767px) {
+      gap: 16px;
+    }
+  }
+
+  .owner .owner-avatar {
+    flex-shrink: 0;
+    width: 112px;
+    height: 112px;
+    margin: 0;
+    box-sizing: border-box;
+    border: 3px solid var(--sao-orb);
+    border-radius: 50%;
+    box-shadow: var(--sao-shadow);
+    object-fit: cover;
+
+    @media screen and (max-width: 767px) {
+      width: 80px;
+      height: 80px;
+    }
+  }
+
+  .owner-status {
+    flex: 1;
+    min-width: 0;
+    max-width: 420px;
+    margin: 0;
+
+    div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 12px;
+      border-radius: 3px;
+      font-size: 15px;
+      background: var(--sao-plate);
+      color: var(--sao-plate-text);
+    }
+
+    div + div {
+      margin-top: 4px;
+    }
+
+    dt {
+      flex-shrink: 0;
+    }
+
+    dd {
+      margin: 0;
+      font-weight: bold;
+      text-align: right;
+    }
+  }
+</style>

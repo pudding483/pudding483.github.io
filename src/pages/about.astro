@@ -11,13 +11,15 @@ import { __ } from "../utils/i18n";
 
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HeaderTitle from "../components/partial/header/HeaderTitle.astro";
+import ActivityTimeline from "../components/about/ActivityTimeline.astro";
+import OwnerStatus from "../components/about/OwnerStatus.astro";
 import PostDate from "../components/post/Date.astro";
 import Comment from "../components/post/Comment.astro";
 import BottomBackground from "../components/BottomBackground.astro";
 import Footer from "../components/Footer.astro";
 import PostWrapTransparencyScript from "../components/partial/PostWrapTransparencyScript.astro";
 
-const pubDate = new Date("2026-02-09"); // 或是 new Date() 代表今天
+const pubDate = new Date("2026-12-27"); // 或是 new Date() 代表今天
 // const description = "關於 483 的 blog"; for SEO, but due to i18n, shelve it for now
 ---
 
@@ -40,27 +42,23 @@ const pubDate = new Date("2026-02-09"); // 或是 new Date() 代表今天
         <div class="hr-line"></div>
 
         <div class="article-entry" itemprop="articleBody">
-          {/* 自我介紹區塊 - 你可以在這裡自由寫 HTML/CSS 排版 */}
-          <h2>本站信息</h2>
-          <ul>
-            <li><strong>站名：</strong> 483's Blog</li>
-            <li><strong>站長：</strong> 483</li>
-            <li>
-              <strong>地址：</strong>
-              <a href="https://pudding483.github.io/"
-                >https://pudding483.github.io/</a
-              >
-            </li>
-          </ul>
-
-          <br />
+          <h2>為什麼會有這個部落格</h2>
+          <p>
+            想把過去參加過的活動記錄下來，這是我建立這個部落格的初衷。解過的題目也會整理成
+            writeup 放在這裡。
+          </p>
 
           <h2>關於站長</h2>
-          <ul>
-            <li><strong>名字：</strong> 沈柏安</li>
-            <li><strong>興趣：</strong> CTF、象棋</li>
-            <li><strong>CTF player ID：</strong> pudding483</li>
-          </ul>
+          <OwnerStatus />
+
+          <h2>活動經歷</h2>
+          <ActivityTimeline />
+
+          <h2>本站資訊</h2>
+          <p>
+            483's Blog ·
+            <a href="https://pudding483.github.io/">pudding483.github.io</a>
+          </p>
         </div>
 
         <slot name="footer" />
