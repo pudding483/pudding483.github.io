@@ -4,8 +4,7 @@ import type { PlayerAlbum } from "./utils/player/types";
 //
 // source 是歌名下方的小字（來自哪部作品），寫在作品上就整組適用，個別不同的歌再自己寫。
 // tag 是歌名後面括號裡的字，OP／ED 的編號每一季各自從 1 開始。
-// 「全 OP + ED」混了各季的歌，標記前面要加作品名，例如 SAO OP1；下面各作品不用。
-// english 是日文歌名的英文意思，歌名本來就是英文的不用寫。
+// 
 //
 // 音源可以混用：
 //   youtube: 影片網址 v= 後面的 ID，只挑官方頻道的影片
@@ -14,21 +13,26 @@ import type { PlayerAlbum } from "./utils/player/types";
 // prettier-ignore
 export const playlist: PlayerAlbum[] = [
   {
-    name: "全 OP + ED（含特別篇、序列爭戰）", // 主題曲精選，照播出順序。這些歌在下面各作品裡也有一份，兩邊各自刪
+    name: "483 の 歌單",
     source: "SAO",
     tracks: [
-      { title: "crossing field", tag: "SAO OP1", artist: "LiSA", youtube: "1aPOj0ERTEc" },
+      { title: "crossing field", tag: "SAO OP", artist: "LiSA", youtube: "1aPOj0ERTEc" },
       { title: "Swordland", tag: "SAO 配樂", artist: "梶浦由記", youtube: "jUuknk81n2w" },
-      { title: "ユメセカイ", tag: "SAO ED1", english: "Dream World", artist: "戸松遥", youtube: "goasTzScKEI" },
-      { title: "INNOCENCE", tag: "ALO OP2", artist: "藍井エイル", youtube: "J9ZLO7wZlXk", source: "ALO-妖精之舞" },
-      { title: "Overfly", tag: "ALO ED2", artist: "春奈るな", youtube: "Nmpz6RApirE", source: "ALO-妖精之舞" },
+      { title: "ユメセカイ", tag: "SAO ED", english: "Dream World", artist: "戸松遥", youtube: "goasTzScKEI" },
+      { title: "INNOCENCE", tag: "ALO OP", artist: "藍井エイル", youtube: "J9ZLO7wZlXk", source: "ALO-妖精之舞" },
+      { title: "Overfly", tag: "ALO ED", artist: "春奈るな", youtube: "Nmpz6RApirE", source: "ALO-妖精之舞" },
       { title: "虹の音", tag: "特別篇", english: "Sound of the Rainbow", artist: "藍井エイル", youtube: "ANabFEKAKAU", source: "SAO-Extra Edition" },
-      { title: "IGNITE", tag: "GGO OP1", artist: "藍井エイル", youtube: "hoxUfOTE5II", source: "GGO" },
-      { title: "Startear", tag: "GGO ED1", artist: "春奈るな", youtube: "g0KxxbPi9cE", source: "GGO" },
-      { title: "courage", tag: "聖劍 OP2", artist: "戸松遥", youtube: "pxr4lSNluEo", source: "ALO-聖劍・聖母聖詠" },
-      { title: "No More Time Machine", tag: "聖劍 ED2", artist: "LiSA", youtube: "yxoD7d0Htq8", source: "ALO-聖劍" },
-      { title: "シルシ", tag: "聖母聖詠 ED3", english: "Sign", artist: "LiSA", youtube: "qqs3USR3_PE", source: "ALO-聖母聖詠" },
-      { title: "Catch the Moment", tag: "OS 主題曲", artist: "LiSA", youtube: "LJkn2qqtijk", source: "OS-序列爭戰" },
+      { title: "IGNITE", tag: "GGO OP", artist: "藍井エイル", youtube: "hoxUfOTE5II", source: "GGO" },
+      { title: "Startear", tag: "GGO ED", artist: "春奈るな", youtube: "g0KxxbPi9cE", source: "GGO" },
+      { title: "courage", tag: "聖劍・聖母聖詠 OP", artist: "戸松遥", youtube: "pxr4lSNluEo", source: "ALO-聖劍・聖母聖詠" },
+      { title: "No More Time Machine", tag: "聖劍 ED", artist: "LiSA", youtube: "yxoD7d0Htq8", source: "ALO-聖劍" },
+      { title: "シルシ", tag: "聖母聖詠 ED", english: "Sign", artist: "LiSA", youtube: "qqs3USR3_PE", source: "ALO-聖母聖詠" },
+      { title: "Ubiquitous dB", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "ozx4R6usDbw", source: "Ordinal Scale : 序列爭戰" },
+      { title: "Longing", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "Eppci-N4UOs", source: "Ordinal Scale : 序列爭戰" },
+      { title: "Delete", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "rwjBtNlTKa8", source: "Ordinal Scale : 序列爭戰" },
+      { title: "Break Beat Bark!", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "LuVIdzfWF0o", source: "Ordinal Scale : 序列爭戰" },
+      { title: "Smile for You", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "wFjPOOYTFnI", source: "Ordinal Scale : 序列爭戰" },
+      { title: "Catch the Moment", tag: "OS 主題曲", artist: "LiSA", youtube: "LJkn2qqtijk", source: "Ordinal Scale : 序列爭戰" },
       { title: "ADAMAS", tag: "UW OP1", artist: "LiSA", youtube: "v2tmzEuVEz8", source: "UW-Alicization" },
       { title: "アイリス", tag: "UW ED1", english: "Iris", artist: "藍井エイル", youtube: "Pn4zz6ZdEU0", source: "UW-Alicization" },
       { title: "RESISTER", tag: "UW OP2", artist: "ASCA", youtube: "RPZwWt6_unE", source: "UW-Alicization" },
@@ -216,7 +220,7 @@ export const playlist: PlayerAlbum[] = [
   },
   {
     name: "2017 劇場版 序列爭戰", // Ordinal Scale，配樂之後是 Yuna 的歌和主題曲
-    source: "OS-序列爭戰",
+    source: "Ordinal Scale : 序列爭戰",
     tracks: [
       { title: "In the Digital World", artist: "梶浦由記", youtube: "ajVYNi6zYSc" },
       { title: "A Promise", artist: "梶浦由記", youtube: "ZCtRra8ozvQ" },
