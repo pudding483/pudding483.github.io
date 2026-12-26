@@ -1,4 +1,5 @@
 import type {
+  LoopMode,
   PlayerAlbum,
   PlayerTrack,
   SoundSource,
@@ -17,21 +18,24 @@ import {
 type Status = "idle" | "error" | SourceState;
 
 const PROGRESS_INTERVAL_MS = 500;
+const LOOP_MODES: LoopMode[] = ["off", "all", "one"]; // 循環按鈕每按一次的切換順序
 
 const state = {
   open: false,
   docked: false, // 影片是否在左下角的小視窗
-  index: 0, // 在所有曲目中的位置，下一首會接到下一部作品
+  index: 0, // 在所有曲目中的位置
   album: 0, // 清單正在顯示的作品，不一定是播放中的那一部
   status: "idle" as Status,
   volume: 50,
+  loop: "off" as LoopMode,
+  shuffle: false,
   time: 0,
   duration: 0,
 };
 
 const tracks: PlayerTrack[] = [];
 const albums: { start: number; end: number }[] = []; // 每部作品在 tracks 裡的範圍
-let loop = true;
+let queue: number[] = []; // 播放中的那部作品的播放順序，隨機播放時是打亂的
 let source: SoundSource | null = null;
 let sourceType: SourceType | null = null;
 let stage: HTMLElement | null = null;
@@ -98,6 +102,43 @@ const updateDockPlace = (remeasure = false) => {
   }
 };
 
+/* ---------- 播放順序 ---------- */
+
+const getAlbumOf = (index: number) =>
+  albums.findIndex(({ end }) => index < end);
+
+const getAlbumOrder = () => {
+  const { start: first, end } = albums[getAlbumOf(state.index)];
+  return Array.from({ length: end - first }, (_, offset) => first + offset);
+};
+
+const shuffle = (order: number[]) => {
+  for (let i = order.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+};
+
+// 目前這首留在原位。隨機播放時從它開始，其他歌打亂接在後面
+const buildQueue = () => {
+  const order = getAlbumOrder();
+  queue = state.shuffle
+    ? [state.index, ...shuffle(order.filter((index) => index !== state.index))]
+    : order;
+};
+
+// 整部播完後回到開頭。隨機播放時重新打亂，並避免同一首連播兩次
+const startNewRound = () => {
+  const order = getAlbumOrder();
+  if (state.shuffle && shuffle(order)[0] === state.index)
+    order.push(order.shift()!);
+  queue = order;
+  [state.index] = order;
+};
+
+const isLastInQueue = () => queue.at(-1) === state.index;
+
 /* ---------- 顯示 ---------- */
 
 const getTag = ({ tag }: PlayerTrack) => (tag ? `(${tag})` : "");
@@ -126,6 +167,28 @@ const renderProgress = () => {
       state.duration,
     );
   });
+};
+
+const renderVolume = () => {
+  getViews().forEach((view) => {
+    view.querySelector<HTMLInputElement>("[data-volume]")!.value = String(
+      state.volume,
+    );
+  });
+};
+
+const renderModes = (view: HTMLElement) => {
+  view.dataset.loop = state.loop;
+  view.dataset.shuffle = String(state.shuffle);
+  view
+    .querySelector("[data-shuffle-toggle]")!
+    .setAttribute("aria-pressed", String(state.shuffle));
+
+  const button = view.querySelector<HTMLElement>("[data-loop-toggle]")!;
+  const { labelOff = "", labelAll = "", labelOne = "" } = button.dataset;
+  const label = { off: labelOff, all: labelAll, one: labelOne }[state.loop];
+  button.title = label;
+  button.setAttribute("aria-label", label);
 };
 
 const renderList = (view: HTMLElement) => {
@@ -186,9 +249,7 @@ const render = () => {
       .forEach((button) =>
         button.setAttribute("aria-label", isActive() ? pauseLabel : playLabel),
       );
-    view.querySelector<HTMLInputElement>("[data-volume]")!.value = String(
-      state.volume,
-    );
+    renderModes(view);
     renderList(view);
   });
   if (dock) {
@@ -197,6 +258,7 @@ const render = () => {
     dock.style.fontFamily = window.getComputedStyle(document.body).fontFamily;
     dock.querySelector("[data-dock-title]")!.textContent = getName(track);
   }
+  renderVolume();
   renderProgress();
 };
 
@@ -275,23 +337,28 @@ const setStatus = (status: Status) => {
 const start = (startAt = 0) => {
   const track = tracks[state.index];
   const type = getSourceType(track);
-  state.album = albums.findIndex(({ end }) => state.index < end);
+  state.album = getAlbumOf(state.index);
 
   revealStage(type);
   if (sourceType !== type) {
     dropSource();
     source = createSource(type, stage!, {
       onState: setStatus,
-      onEnded: () => step(1, true),
+      onEnded: () => {
+        if (state.loop === "one") start();
+        else if (state.loop === "off" && isLastInQueue()) {
+          startNewRound(); // 下次按播放時從頭開始
+          stop("idle");
+        } else step(1);
+      },
       onError: () => {
         failedInARow += 1;
         // 影片下架或地區限制時跳下一首；全部都失敗就停下來，避免無限循環
-        if (failedInARow < tracks.length) step(1);
+        const isFinished = state.loop === "off" && isLastInQueue();
+        if (failedInARow < queue.length && !isFinished) step(1);
         else {
-          dropSource();
-          state.docked = false;
           failedInARow = 0;
-          setStatus("error");
+          stop("error");
         }
       },
     });
@@ -306,17 +373,48 @@ const start = (startAt = 0) => {
   revealCurrentTrack();
 };
 
-const step = (offset: number, isAutomatic = false) => {
-  const next = state.index + offset;
-  if (isAutomatic && !loop && next >= tracks.length) {
-    state.time = 0;
-    state.docked = false;
-    dropSource();
-    setStatus("idle");
-    return;
-  }
-  state.index = (next + tracks.length) % tracks.length;
+const stop = (status: Status) => {
+  state.time = 0;
+  state.docked = false;
+  dropSource();
+  setStatus(status);
+};
+
+// 只在同一部作品裡切歌，頭尾相接
+const step = (offset: number) => {
+  const next = queue.indexOf(state.index) + offset;
+  if (next >= queue.length) startNewRound();
+  else state.index = queue.at(next)!; // -1 會取到最後一首
   start();
+};
+
+const playTrack = (index: number) => {
+  const isSameAlbum = getAlbumOf(index) === getAlbumOf(state.index);
+  if (state.shuffle && source && isSameAlbum) {
+    // 插到目前這首的後面，順序裡還沒播的歌才不會被跳過
+    queue.splice(queue.indexOf(index), 1);
+    queue.splice(queue.indexOf(state.index) + 1, 0, index);
+    state.index = index;
+  } else {
+    state.index = index;
+    buildQueue();
+  }
+  start();
+};
+
+const toggleShuffle = () => {
+  state.shuffle = !state.shuffle;
+  // 單曲循環時隨機沒有作用，兩者不能同時開啟，以後按的為準
+  if (state.shuffle && state.loop === "one") state.loop = "off";
+  buildQueue();
+  render();
+};
+
+const cycleLoop = () => {
+  // 隨機播放時跳過單曲循環
+  const modes = LOOP_MODES.filter((mode) => !state.shuffle || mode !== "one");
+  state.loop = modes[(modes.indexOf(state.loop) + 1) % modes.length];
+  render();
 };
 
 const togglePlay = () => {
@@ -336,6 +434,7 @@ const pauseIfHidden = () => {
 };
 
 const setOpen = (open: boolean) => {
+  closeVolume();
   state.open = open;
   state.docked = !open && desktopQuery.matches && isStageActive();
   if (!open && !state.docked) pauseIfHidden();
@@ -348,6 +447,49 @@ const closeDock = () => {
   state.docked = false;
   render();
   // 影片留在隱藏的小視窗裡，按播放就能從同一個位置接著播
+};
+
+/* ---------- 手機版的直立音量條 ---------- */
+
+const setVolumeOpen = (view: HTMLElement, open: boolean) => {
+  view.dataset.volumeOpen = String(open);
+  view
+    .querySelector("[data-volume-toggle]")!
+    .setAttribute("aria-expanded", String(open));
+};
+
+const closeVolume = () =>
+  getViews().forEach((view) => setVolumeOpen(view, false));
+
+const bindVolume = (view: HTMLElement) => {
+  const box = view.querySelector<HTMLElement>("[data-volume-box]")!;
+  const toggle = view.querySelector<HTMLElement>("[data-volume-toggle]")!;
+  const input = view.querySelector<HTMLInputElement>("[data-volume]")!;
+
+  input.addEventListener("input", () => {
+    state.volume = input.valueAsNumber;
+    source?.setVolume(state.volume);
+    renderVolume();
+  });
+
+  // 滑鼠移上去就展開；觸控沒有 hover，改成點一下展開、再點一下收起
+  box.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") setVolumeOpen(view, true);
+  });
+  box.addEventListener("pointerleave", (event) => {
+    // 拖曳途中滑出去不算離開
+    if (event.pointerType === "mouse" && !event.buttons)
+      setVolumeOpen(view, false);
+  });
+  toggle.addEventListener("click", (event) => {
+    const isMouse = (event as PointerEvent).pointerType === "mouse";
+    setVolumeOpen(view, isMouse || view.dataset.volumeOpen !== "true");
+  });
+  box.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || view.dataset.volumeOpen !== "true") return;
+    toggle.focus();
+    setVolumeOpen(view, false);
+  });
 };
 
 /* ---------- 綁定面板 ---------- */
@@ -375,6 +517,9 @@ const bindView = (view: HTMLElement) => {
   on("[data-placeholder]", "click", togglePlay);
   on("[data-prev]", "click", () => step(-1));
   on("[data-next]", "click", () => step(1));
+  on("[data-shuffle-toggle]", "click", toggleShuffle);
+  on("[data-loop-toggle]", "click", cycleLoop);
+  bindVolume(view);
 
   on("[data-list]", "click", (event) => {
     const button = (event.target as Element).closest<HTMLElement>(
@@ -383,8 +528,7 @@ const bindView = (view: HTMLElement) => {
     if (!button) return;
     const index = Number(button.dataset.track);
     if (index === state.index && source) return togglePlay();
-    state.index = index;
-    start();
+    playTrack(index);
   });
 
   // 只換清單，不影響正在播放的歌
@@ -407,12 +551,6 @@ const bindView = (view: HTMLElement) => {
     state.time = seek.valueAsNumber;
     source?.seek(state.time);
     renderProgress();
-  });
-
-  const volume = view.querySelector<HTMLInputElement>("[data-volume]")!;
-  volume.addEventListener("input", () => {
-    state.volume = volume.valueAsNumber;
-    source?.setVolume(state.volume);
   });
 };
 
@@ -444,7 +582,8 @@ const bindPage = () => {
       );
       albums.push({ start: first, end: tracks.length });
     });
-    loop = views[0].dataset.loop === "true";
+    buildQueue();
+    state.loop = views[0].dataset.loop as LoopMode;
     state.volume = Number(views[0].dataset.initialVolume);
   }
   if (!stage) {
@@ -484,6 +623,10 @@ export const initMusicPlayer = () => {
       swap();
       bindPage();
     };
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    if (!(event.target as Element).closest("[data-volume-box]")) closeVolume();
   });
 
   // 視窗寬度跨過斷點時，看得到的面板會換一份

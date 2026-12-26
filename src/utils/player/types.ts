@@ -14,6 +14,9 @@ export interface PlayerAlbum {
   tracks: PlayerTrack[];
 }
 
+// 循環：播完歌單就停、整個歌單重複、單曲重複
+export type LoopMode = "off" | "all" | "one";
+
 export type SourceState = "loading" | "playing" | "paused";
 
 export interface SourceEvents {
