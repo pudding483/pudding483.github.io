@@ -74,7 +74,8 @@ export const createYoutubeSource = (
         host: "https://www.youtube-nocookie.com",
         width: "100%",
         height: "100%",
-        playerVars: { playsinline: 1, rel: 0 },
+        // 面板已有進度和音量，畫面太小放不下 YouTube 的控制項；官方只能整組隱藏
+        playerVars: { playsinline: 1, rel: 0, controls: 0 },
         events: {
           onReady: () => {
             if (isDestroyed) return;
