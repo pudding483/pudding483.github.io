@@ -7,6 +7,8 @@ interface YTPlayer {
   pauseVideo: () => void;
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   setVolume: (volume: number) => void;
+  mute: () => void;
+  unMute: () => void;
   getCurrentTime: () => number;
   getDuration: () => number;
   destroy: () => void;
@@ -23,6 +25,7 @@ declare global {
   }
 }
 
+const UNSTARTED = -1;
 const ENDED = 0;
 const PLAYING = 1;
 const PAUSED = 2;
@@ -54,12 +57,21 @@ export const createYoutubeSource = (
   let isReady = false;
   let isDestroyed = false;
   let volume = 100;
+  let isMuted = false;
   // API 還沒準備好時先記下要播什麼，準備好後以最後一次的要求為準
   let wanted = { videoId: "", startSeconds: 0 };
   let shouldPlay = true;
+  let lastState: number | null = null;
+  let isAd = false;
+
+  const applyMuted = () => {
+    if (isMuted) player!.mute();
+    else player!.unMute();
+  };
 
   const start = () => {
     player!.setVolume(volume);
+    applyMuted(); // YouTube 會記住上次離開時的靜音，要換成現在的設定
     player!.loadVideoById(wanted);
     if (!shouldPlay) player!.pauseVideo();
   };
@@ -84,10 +96,18 @@ export const createYoutubeSource = (
           },
           onStateChange: ({ data }: { data: number }) => {
             if (isDestroyed) return;
-            if (data === ENDED) events.onEnded();
-            else if (data === PLAYING) events.onState("playing");
-            else if (data === PAUSED) events.onState("paused");
-            else if (data === BUFFERING) events.onState("loading");
+            // YouTube 沒有廣告通知。播廣告時會在緩衝後退回「未開始」，用這個順序判斷
+            isAd = data === UNSTARTED && lastState === BUFFERING;
+            lastState = data;
+            if (isAd && shouldPlay) events.onState("ad");
+            else if (data === ENDED) events.onEnded();
+            else if (data === PLAYING) {
+              shouldPlay = true; // 也可能是直接點影片開始播的
+              events.onState("playing");
+            } else if (data === PAUSED) events.onState("paused");
+            // 按暫停之後才送到的緩衝通知，不能把狀態改回載入中
+            else if (data === BUFFERING && shouldPlay)
+              events.onState("loading");
           },
           onAutoplayBlocked: () => !isDestroyed && events.onState("paused"),
           onError: () => !isDestroyed && events.onError(),
@@ -102,23 +122,33 @@ export const createYoutubeSource = (
     load: (track, startAt) => {
       wanted = { videoId: track.youtube!, startSeconds: startAt };
       shouldPlay = true;
+      lastState = null;
+      isAd = false;
       events.onState("loading");
       if (isReady) start();
       else if (!player) void init();
     },
+    // 廣告播放中的暫停和繼續，YouTube 都不會通知，所以按下後直接更新狀態。
+    // 否則會一直停在載入中，之後每次按播放鍵送出的都是暫停
     play: () => {
       shouldPlay = true;
+      events.onState(isAd ? "ad" : "loading");
       if (isReady) player!.playVideo();
     },
     pause: () => {
       shouldPlay = false;
+      events.onState("paused");
       if (isReady) player!.pauseVideo();
-      else events.onState("paused");
     },
     seek: (seconds) => isReady && player!.seekTo(seconds, true),
     setVolume: (value) => {
       volume = value;
       if (isReady) player!.setVolume(value);
+    },
+    setMuted: (value) => {
+      if (value === isMuted) return;
+      isMuted = value;
+      if (isReady) applyMuted();
     },
     getTime: () => (isReady ? player!.getCurrentTime() : wanted.startSeconds),
     getDuration: () => (isReady ? player!.getDuration() : 0),

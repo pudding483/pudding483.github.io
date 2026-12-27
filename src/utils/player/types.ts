@@ -17,7 +17,8 @@ export interface PlayerAlbum {
 // 循環：播完歌單就停、整個歌單重複、單曲重複
 export type LoopMode = "off" | "all" | "one";
 
-export type SourceState = "loading" | "playing" | "paused";
+// ad：正在播歌曲前的廣告
+export type SourceState = "loading" | "ad" | "playing" | "paused";
 
 export interface SourceEvents {
   onState: (state: SourceState) => void;
@@ -33,6 +34,7 @@ export interface SoundSource {
   pause: () => void;
   seek: (seconds: number) => void;
   setVolume: (volume: number) => void; // 0 ~ 100
+  setMuted: (muted: boolean) => void; // 不影響音量的數值
   getTime: () => number;
   getDuration: () => number;
   destroy: () => void;

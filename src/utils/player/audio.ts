@@ -36,6 +36,9 @@ export const createAudioSource = (events: SourceEvents): SoundSource => {
     setVolume: (volume) => {
       audio.volume = volume / 100;
     },
+    setMuted: (muted) => {
+      audio.muted = muted;
+    },
     getTime: () => audio.currentTime,
     getDuration: () => audio.duration || 0,
     destroy: () => {
