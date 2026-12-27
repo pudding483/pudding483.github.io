@@ -23,14 +23,24 @@ const firstTrack = PLAYER.albums[0].tracks[0];
   data-docked="none"
   data-status="idle"
   data-source={firstTrack.youtube ? "youtube" : "audio"}
+  data-muted="false"
   data-loop={PLAYER.loop}
   data-shuffle="false"
   data-initial-volume={PLAYER.volume}
   data-idle-label={__("player.title")}
+  data-ad-label={__("player.ad")}
   data-play-label={__("player.play")}
   data-pause-label={__("player.pause")}
 >
-  <button type="button" class="music-toggle" data-toggle aria-expanded="false">
+  <button
+    type="button"
+    class="music-toggle"
+    title={__("player.expand")}
+    aria-expanded="false"
+    data-expand-label={__("player.expand")}
+    data-collapse-label={__("player.collapse")}
+    data-toggle
+  >
     <span class="music-orb"><Icon name="fa6-solid:music" /></span>
     <span class="music-header">
       <span class="music-header-title" data-header-title>
@@ -120,17 +130,19 @@ const firstTrack = PLAYER.albums[0].tracks[0];
       <span class="music-loop-one" aria-hidden="true">1</span>
     </button>
 
-    {/* 手機選單較窄，音量條改成按鈕下方的直立式，按鈕只在手機顯示 */}
+    {/* 手機選單較窄，音量條改成按鈕下方的直立式 */}
     <div class="music-volume" data-volume-box>
-      <Icon name="fa6-solid:volume-low" class="music-volume-icon" />
       <button
         type="button"
         class="music-volume-toggle"
-        aria-label={__("player.volume")}
-        aria-expanded="false"
+        title={__("player.mute")}
+        aria-label={__("player.mute")}
+        data-mute-label={__("player.mute")}
+        data-unmute-label={__("player.unmute")}
         data-volume-toggle
       >
-        <Icon name="fa6-solid:volume-low" />
+        <Icon name="fa6-solid:volume-low" class="icon-sound" />
+        <Icon name="fa6-solid:volume-xmark" class="icon-muted" />
       </button>
       <div class="music-volume-bar">
         <input
@@ -284,6 +296,10 @@ const firstTrack = PLAYER.albums[0].tracks[0];
   .music-header-subtitle {
     font-size: 12px;
     font-weight: normal;
+  }
+
+  [data-status="ad"] .music-header-subtitle {
+    color: var(--color-link);
   }
 
   .music-chevron {
@@ -497,13 +513,18 @@ const firstTrack = PLAYER.albums[0].tracks[0];
   }
 
   .icon-pause,
+  .icon-muted,
+  [data-muted="true"] .icon-sound,
   [data-status="playing"] .icon-play,
-  [data-status="loading"] .icon-play {
+  [data-status="loading"] .icon-play,
+  [data-status="ad"] .icon-play {
     display: none;
   }
 
+  [data-muted="true"] .icon-muted,
   [data-status="playing"] .icon-pause,
-  [data-status="loading"] .icon-pause {
+  [data-status="loading"] .icon-pause,
+  [data-status="ad"] .icon-pause {
     display: block;
   }
 
@@ -514,32 +535,27 @@ const firstTrack = PLAYER.albums[0].tracks[0];
   .music-volume {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     flex: 1;
     min-width: 0;
-    margin-left: 4px;
     font-size: 13px;
 
     :global(#mobile-nav) & {
       position: relative;
       flex: none;
-      margin-left: 0;
     }
   }
 
-  .music-volume-icon {
-    flex: none;
+  /* 電腦版的喇叭不用圓底，把空間留給音量條 */
+  :global(#sidebar) .music-volume .music-volume-toggle {
+    width: 20px;
+    background: none;
+    color: inherit;
+    box-shadow: none;
+    font-size: 13px;
 
-    :global(#mobile-nav) & {
-      display: none;
-    }
-  }
-
-  .music-player .music-volume .music-volume-toggle {
-    display: none;
-
-    :global(#mobile-nav) & {
-      display: grid;
+    &:hover {
+      color: var(--sao-orb-active);
     }
   }
 

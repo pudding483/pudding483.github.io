@@ -27,6 +27,8 @@ const state = {
   album: 0, // 清單正在顯示的作品，不一定是播放中的那一部
   status: "idle" as Status,
   volume: 50,
+  muted: false, // 使用者按喇叭靜音
+  adMuted: false, // 廣告時自動靜音，廣告結束就解除
   loop: "off" as LoopMode,
   shuffle: false,
   time: 0,
@@ -50,7 +52,12 @@ const getViews = () =>
 // 斷點和 Sidebar.astro 一致：這個寬度以上才有側欄，也才放得下小視窗
 const desktopQuery = window.matchMedia("(min-width: 960px)");
 
-const isActive = () => state.status === "playing" || state.status === "loading";
+const isActive = () => ["loading", "ad", "playing"].includes(state.status);
+
+const isMuted = () => state.muted || state.adMuted;
+
+// 音量拉到 0 也算沒有聲音
+const isSilent = () => isMuted() || state.volume === 0;
 
 const formatTime = (seconds: number) => {
   const total = Math.max(0, Math.floor(seconds));
@@ -171,6 +178,12 @@ const renderProgress = () => {
 
 const renderVolume = () => {
   getViews().forEach((view) => {
+    view.dataset.muted = String(isSilent());
+    const button = view.querySelector<HTMLElement>("[data-volume-toggle]")!;
+    const { muteLabel = "", unmuteLabel = "" } = button.dataset;
+    const label = isSilent() ? unmuteLabel : muteLabel;
+    button.title = label;
+    button.setAttribute("aria-label", label);
     view.querySelector<HTMLInputElement>("[data-volume]")!.value = String(
       state.volume,
     );
@@ -231,15 +244,22 @@ const render = () => {
     view.dataset.open = String(state.open);
     view.dataset.status = state.status;
     view.dataset.source = getSourceType(track);
-    view
-      .querySelector("[data-toggle]")!
-      .setAttribute("aria-expanded", String(state.open));
+    const toggle = view.querySelector<HTMLElement>("[data-toggle]")!;
+    const { expandLabel = "", collapseLabel = "" } = toggle.dataset;
+    toggle.title = state.open ? collapseLabel : expandLabel;
+    toggle.setAttribute("aria-expanded", String(state.open));
 
-    const { idleLabel = "", playLabel = "", pauseLabel = "" } = view.dataset;
+    const {
+      idleLabel = "",
+      adLabel = "",
+      playLabel = "",
+      pauseLabel = "",
+    } = view.dataset;
     view.querySelector("[data-header-title]")!.textContent =
       state.status === "idle" ? idleLabel : getName(track);
+    // YouTube 禁止蓋住影片，廣告提示只能放在影片外面
     view.querySelector("[data-header-subtitle]")!.textContent =
-      state.status === "idle" ? "" : getSubtitle(track);
+      { idle: "", ad: adLabel }[state.status as string] ?? getSubtitle(track);
     view.querySelector<HTMLElement>("[data-info]")!.title = getTooltip(track);
     view.querySelector("[data-title]")!.textContent = track.title;
     view.querySelector("[data-title-tag]")!.textContent = getTag(track);
@@ -330,6 +350,9 @@ const dropSource = () => {
 
 const setStatus = (status: Status) => {
   state.status = status;
+  // 廣告中按暫停時維持靜音，其他狀態代表廣告已經結束
+  if (status !== "paused") state.adMuted = status === "ad";
+  source?.setMuted(isMuted());
   if (status === "playing") failedInARow = 0;
   render();
 };
@@ -368,6 +391,7 @@ const start = (startAt = 0) => {
   state.time = startAt;
   state.duration = 0;
   source!.setVolume(state.volume);
+  source!.setMuted(isMuted());
   source!.load(track, startAt);
   render();
   revealCurrentTrack();
@@ -459,7 +483,27 @@ const setVolumeOpen = (view: HTMLElement, open: boolean) => {
 };
 
 const closeVolume = () =>
-  getViews().forEach((view) => setVolumeOpen(view, false));
+  getViews()
+    .filter((view) => view.dataset.volumeOpen === "true")
+    .forEach((view) => setVolumeOpen(view, false));
+
+/* ---------- 音量 ---------- */
+
+const applyVolume = () => {
+  source?.setVolume(state.volume);
+  source?.setMuted(isMuted());
+  renderVolume();
+};
+
+const toggleMute = () => {
+  if (isSilent()) {
+    state.muted = false;
+    state.adMuted = false;
+    // 音量是 0 的話，解除靜音也沒有聲音，改回預設音量
+    state.volume ||= Number(getViews()[0].dataset.initialVolume);
+  } else state.muted = true;
+  applyVolume();
+};
 
 const bindVolume = (view: HTMLElement) => {
   const box = view.querySelector<HTMLElement>("[data-volume-box]")!;
@@ -468,11 +512,19 @@ const bindVolume = (view: HTMLElement) => {
 
   input.addEventListener("input", () => {
     state.volume = input.valueAsNumber;
-    source?.setVolume(state.volume);
-    renderVolume();
+    state.muted = false; // 調整音量就代表想聽到聲音
+    applyVolume();
   });
 
-  // 滑鼠移上去就展開；觸控沒有 hover，改成點一下展開、再點一下收起
+  // 電腦版的音量條一直都在，按喇叭就是靜音
+  if (!view.closest("#mobile-nav")) {
+    toggle.addEventListener("click", toggleMute);
+    return;
+  }
+
+  // 滑鼠移上去就展開；觸控沒有 hover，改成點一下展開。
+  // 展開之後再點喇叭是靜音，點其他地方才會收起
+  setVolumeOpen(view, false);
   box.addEventListener("pointerenter", (event) => {
     if (event.pointerType === "mouse") setVolumeOpen(view, true);
   });
@@ -481,9 +533,9 @@ const bindVolume = (view: HTMLElement) => {
     if (event.pointerType === "mouse" && !event.buttons)
       setVolumeOpen(view, false);
   });
-  toggle.addEventListener("click", (event) => {
-    const isMouse = (event as PointerEvent).pointerType === "mouse";
-    setVolumeOpen(view, isMouse || view.dataset.volumeOpen !== "true");
+  toggle.addEventListener("click", () => {
+    if (view.dataset.volumeOpen === "true") toggleMute();
+    else setVolumeOpen(view, true);
   });
   box.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || view.dataset.volumeOpen !== "true") return;
