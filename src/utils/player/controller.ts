@@ -209,7 +209,7 @@ const renderList = (view: HTMLElement) => {
         button.title = getTooltip(track);
         button.querySelector(".music-name")!.textContent = track.title;
         button.querySelector(".music-tag")!.textContent = getTag(track);
-        button.querySelector("small")!.textContent = track.english ?? "";
+        button.querySelector("small span")!.textContent = track.english ?? "";
         return item;
       }),
     );
