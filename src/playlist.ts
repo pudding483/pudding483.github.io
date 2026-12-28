@@ -4,7 +4,7 @@ import type { PlayerAlbum } from "./utils/player/types";
 //
 // source 是歌名下方的小字（來自哪部作品），寫在作品上就整組適用，個別不同的歌再自己寫。
 // tag 是歌名後面括號裡的字，OP／ED 的編號每一季各自從 1 開始。
-// 
+//
 //
 // 音源可以混用：
 //   youtube: 影片網址 v= 後面的 ID，只挑官方頻道的影片
@@ -17,9 +17,11 @@ export const playlist: PlayerAlbum[] = [
     source: "SAO",
     tracks: [
       { title: "crossing field", tag: "SAO OP", artist: "LiSA", youtube: "1aPOj0ERTEc" },
-      { title: "Swordland", tag: "SAO 配樂", artist: "梶浦由記", youtube: "jUuknk81n2w" },
+      { title: "Swordland", tag: "SAO 配樂", artist: "梶浦由記", youtube: "jUuknk81n2w" }, // 個人偏好
+      { title: "Luminous Sword", tag: "SAO 配樂", artist: "梶浦由記", youtube: "9bLpyGlQGtg" }, // 個人偏好
       { title: "ユメセカイ", tag: "SAO ED", english: "Dream World", artist: "戸松遥", youtube: "goasTzScKEI" },
       { title: "INNOCENCE", tag: "ALO OP", artist: "藍井エイル", youtube: "J9ZLO7wZlXk", source: "ALO-妖精之舞" },
+      { title: "Got to Win", tag: "ALO 配樂", artist: "梶浦由記", youtube: "1roMMXdYndY", source: "ALO-妖精之舞" }, // 個人偏好
       { title: "Overfly", tag: "ALO ED", artist: "春奈るな", youtube: "Nmpz6RApirE", source: "ALO-妖精之舞" },
       { title: "虹の音", tag: "特別篇", english: "Sound of the Rainbow", artist: "藍井エイル", youtube: "ANabFEKAKAU", source: "SAO-Extra Edition" },
       { title: "IGNITE", tag: "GGO OP", artist: "藍井エイル", youtube: "hoxUfOTE5II", source: "GGO" },
@@ -27,12 +29,12 @@ export const playlist: PlayerAlbum[] = [
       { title: "courage", tag: "聖劍・聖母聖詠 OP", artist: "戸松遥", youtube: "pxr4lSNluEo", source: "ALO-聖劍・聖母聖詠" },
       { title: "No More Time Machine", tag: "聖劍 ED", artist: "LiSA", youtube: "yxoD7d0Htq8", source: "ALO-聖劍" },
       { title: "シルシ", tag: "聖母聖詠 ED", english: "Sign", artist: "LiSA", youtube: "qqs3USR3_PE", source: "ALO-聖母聖詠" },
-      { title: "Ubiquitous dB", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "ozx4R6usDbw", source: "Ordinal Scale : 序列爭戰" },
-      { title: "Longing", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "Eppci-N4UOs", source: "Ordinal Scale : 序列爭戰" },
-      { title: "Delete", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "rwjBtNlTKa8", source: "Ordinal Scale : 序列爭戰" },
-      { title: "Break Beat Bark!", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "LuVIdzfWF0o", source: "Ordinal Scale : 序列爭戰" },
-      { title: "Smile for You", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "wFjPOOYTFnI", source: "Ordinal Scale : 序列爭戰" },
-      { title: "Catch the Moment", tag: "OS 主題曲", artist: "LiSA", youtube: "LJkn2qqtijk", source: "Ordinal Scale : 序列爭戰" },
+      { title: "Ubiquitous dB", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "ozx4R6usDbw", source: "Ordinal Scale : 序列爭戰" }, // 個人偏好
+      { title: "Longing", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "Eppci-N4UOs", source: "Ordinal Scale : 序列爭戰" }, // 個人偏好
+      { title: "Delete", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "rwjBtNlTKa8", source: "Ordinal Scale : 序列爭戰" }, // 個人偏好
+      { title: "Break Beat Bark!", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "LuVIdzfWF0o", source: "Ordinal Scale : 序列爭戰" }, // 個人偏好
+      { title: "Smile for You", tag: "OS 插曲", artist: "ユナ（神田沙也加）", youtube: "wFjPOOYTFnI", source: "Ordinal Scale : 序列爭戰" }, // 個人偏好
+      { title: "Catch the Moment", tag: "OS 主題曲", artist: "LiSA", youtube: "LJkn2qqtijk", source: "Ordinal Scale : 序列爭戰" }, // 個人偏好
       { title: "ADAMAS", tag: "UW OP1", artist: "LiSA", youtube: "v2tmzEuVEz8", source: "UW-Alicization" },
       { title: "アイリス", tag: "UW ED1", english: "Iris", artist: "藍井エイル", youtube: "Pn4zz6ZdEU0", source: "UW-Alicization" },
       { title: "RESISTER", tag: "UW OP2", artist: "ASCA", youtube: "RPZwWt6_unE", source: "UW-Alicization" },
@@ -41,8 +43,8 @@ export const playlist: PlayerAlbum[] = [
       { title: "unlasting", tag: "WoU ED1", artist: "LiSA", youtube: "89Y3OnKqLhc", source: "UW-War of Underworld" },
       { title: "ANIMA", tag: "WoU OP2", artist: "ReoNa", youtube: "Qo_4XqKwrSM", source: "UW-War of Underworld" },
       { title: "I will...", tag: "WoU ED2", artist: "藍井エイル", youtube: "td3LvZe5rTE", source: "UW-War of Underworld" },
-      { title: "往け", tag: "無星夜 主題曲", english: "Go Forth", artist: "LiSA", youtube: "Ff7k1zxBe1I", source: "SAO-無星夜的詠嘆調" },
-      { title: "心臓", tag: "詼諧曲 主題曲", english: "Heart", artist: "藍井エイル", youtube: "t1JaVrN5mbk", source: "SAO-陰沉薄暮的詼諧曲" },
+      // { title: "往け", tag: "無星夜 主題曲", english: "Go Forth", artist: "LiSA", youtube: "Ff7k1zxBe1I", source: "SAO-無星夜的詠嘆調" },
+      // { title: "心臓", tag: "詼諧曲 主題曲", english: "Heart", artist: "藍井エイル", youtube: "t1JaVrN5mbk", source: "SAO-陰沉薄暮的詼諧曲" },
       { title: "蒼穹のファンファーレ", tag: "10 週年", english: "Fanfare of the Azure Sky", artist: "藍井エイル、ASCA、ReoNa", youtube: "NWLxFh68gBI", source: "SAO-10 週年" },
     ],
   },
