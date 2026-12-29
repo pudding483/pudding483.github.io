@@ -8,6 +8,7 @@ import type { CollectionEntry } from "astro:content";
 import { BASE_URL } from "../utils/config";
 import Footer from "../components/Footer.astro";
 import Date from "../components/post/Date.astro";
+import MetaTag from "../components/post/MetaTag.astro";
 import Comment from "../components/post/Comment.astro";
 import HeaderTitle from "../components/partial/header/HeaderTitle.astro";
 
@@ -32,6 +33,7 @@ const {
   cover,
   comment = true,
   toc = true,
+  tags = [],
 } = frontmatter;
 ---
 
@@ -60,6 +62,7 @@ const {
               ? new globalThis.Date(pubDate as any)
               : (pubDate as Date)}
           />
+          <MetaTag tags={tags} />
         </div>
         <div class="hr-line"></div>
         <div class="article-entry" itemprop="articleBody">
@@ -107,7 +110,7 @@ const {
 
   .article-meta {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     padding: 20px 36px 0;
 
     @media screen and (max-width: 767px) {
